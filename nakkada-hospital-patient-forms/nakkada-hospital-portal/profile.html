@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" class="nk-auth-pending" data-auth-protected>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  
+  <title>User Profile · Nakkada Mission Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  
+  
+  <link rel="stylesheet" href="nakkada-ui.css"><link rel="stylesheet" href="nakkada-profile.css"><script src="nakkada-theme.js"></script>
+  
+  <script src="nakkada-auth.js"></script>
+</head>
+<body class="page-profile">
+  <header class="top">
+    <div class="logo"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="logo-text"><b>Nakkada</b><small>Mission Hospital · Neuro Psychiatric Centre</small></span></div>
+    <div class="sp"></div>
+    <a class="me nk-header-profile" href="profile.html" aria-label="Open user profile"><span class="av" data-profile-avatar aria-hidden="true"></span><span class="nk-header-user"><span data-profile-name></span><small data-profile-subtitle></small></span></a>
+    <button class="ib nk-logout" type="button" data-nk-logout aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></button>
+  </header>
+  <div class="shell">
+    <aside class="side" aria-label="Main navigation"><h6>Overview</h6><a data-permission="dashboard.view" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a><h6>Patient care</h6><a data-permission="op_registration.view" href="op-registration.html"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>OP registration</a><a data-permission="initial_assessment.view" href="initial-assessment.html"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Initial assessment</a><a data-permission="mse.view" href="mental-status-exam.html"><svg class="i" aria-hidden="true"><use href="#i-brain"/></svg>MSE examination</a><h6>Inpatient care</h6><a data-permission="inpatient_care.view" href="bed-allocation.html#inpatient-admissions"><svg class="i" aria-hidden="true"><use href="#i-bed"/></svg>Bed allocation</a><h6>Reports</h6><a data-permission="reports.view" href="records.html"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Reports</a><h6 data-role-admin hidden>Administration</h6><a data-role-admin hidden href="user-management.html"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>User management</a><a data-role-admin hidden href="role-permissions.html"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Role &amp; permissions</a><div class="prot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><b>Patient information</b>Clinical records are available to authorized hospital staff.</div><a class="nk-sidebar-profile on" href="profile.html" aria-current="page" aria-label="Open user profile"><span class="av s" data-profile-avatar aria-hidden="true"></span><span class="nk-profile-copy"><strong data-profile-name></strong><small data-profile-subtitle></small></span><svg class="nk-profile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></aside>
+    <main class="nk-profile-content">
+      <div class="nk-profile-page">
+        <a class="nk-profile-back" href="index.html">← Back to workspace</a>
+        <h1>User Profile</h1>
+        <p class="nk-profile-lead">View your account details and update your name, phone number, or profile photo.</p>
+        <form id="profile-form" enctype="multipart/form-data">
+          <section class="nk-profile-card" aria-labelledby="personal-heading">
+            <h2 id="personal-heading">Personal Information</h2>
+            <div class="nk-profile-photo-row">
+              <div class="nk-profile-preview" id="photo-preview" aria-label="Profile photo preview"></div>
+              <div class="nk-profile-photo-actions">
+                <label class="nk-label" for="profile-photo">Profile Photo</label>
+                <input id="profile-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+                <small>JPEG, PNG, or WebP · up to 5 MB</small>
+                <button id="remove-photo" type="button" hidden>Remove current photo</button>
+              </div>
+            </div>
+            <div class="nk-profile-grid">
+              <div class="nk-profile-field"><label for="profile-name">Full Name</label><input id="profile-name" name="name" autocomplete="name" maxlength="120" required></div>
+              <div class="nk-profile-field"><label for="profile-email">Email Address</label><input id="profile-email" type="email" readonly tabindex="-1"></div>
+              <div class="nk-profile-field"><label for="profile-phone">Phone Number</label><input id="profile-phone" name="phoneNumber" type="tel" autocomplete="tel" maxlength="32"></div>
+            </div>
+          </section>
+          <section class="nk-profile-card" aria-labelledby="professional-heading">
+            <h2 id="professional-heading">Professional Information</h2>
+            <div class="nk-profile-grid">
+              <div class="nk-profile-field"><span class="nk-label">Employee ID</span><div class="nk-profile-value" data-field="employeeId"></div></div>
+              <div class="nk-profile-field"><span class="nk-label">Designation</span><div class="nk-profile-value" data-field="designation"></div></div>
+              <div class="nk-profile-field"><span class="nk-label">Department</span><div class="nk-profile-value" data-field="department"></div></div>
+              <div class="nk-profile-field"><span class="nk-label">Role</span><div class="nk-profile-value" data-field="role"></div></div>
+            </div>
+          </section>
+          <section class="nk-profile-card" aria-labelledby="account-heading">
+            <h2 id="account-heading">Account Information</h2>
+            <div class="nk-profile-grid">
+              <div class="nk-profile-field"><span class="nk-label">Account Status</span><div class="nk-profile-value" data-field="status"></div></div>
+              <div class="nk-profile-field"><span class="nk-label">Account Creation Date</span><div class="nk-profile-value" data-field="createdAt"></div></div>
+            </div>
+          </section>
+          <div class="nk-profile-actions"><button class="nk-profile-save" id="profile-save" type="submit">Save Profile</button><p class="nk-profile-status" id="profile-status" role="status" aria-live="polite"></p></div>
+        </form>
+      </div>
+    </main>
+  </div>
+  <script src="nakkada-profile-page.js"></script>
+</body>
+</html>

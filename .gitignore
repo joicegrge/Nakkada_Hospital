@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+
+# Backend secrets
+backend/.env
+
+# Uploaded files
+backend/data/profile-photos/
+backend/uploads/
+backend/storage/
+
+# Dependencies
+node_modules/
+
+# Build files
+backend/app
+backend/*.exe
+
+# Logs
+*.log

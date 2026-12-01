@@ -1,0 +1,41 @@
+.nk-profile-page [hidden],.nk-sidebar-profile[hidden],.nk-admin-page [hidden],.side [hidden]{display:none!important}
+.nk-header-profile{color:var(--tx);text-decoration:none;min-width:0}
+.nk-header-profile:hover{color:var(--pr)}
+.nk-header-user{min-width:0}
+.nk-header-user [data-profile-name]{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nk-sidebar-profile{margin-top:0!important;display:flex!important;align-items:center;gap:10px;padding:12px 8px!important;border-top:1px solid var(--line);border-radius:0 0 10px 10px!important;text-decoration:none!important;min-width:0}
+.nk-sidebar-profile:hover{background:var(--pr2);color:var(--pr)}
+.nk-profile-copy{display:flex;flex:1;flex-direction:column;min-width:0;line-height:1.25}
+.nk-profile-copy strong{font-size:12px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nk-profile-copy small{display:block;color:var(--mu);font-size:10.5px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nk-profile-arrow{width:15px;height:15px;fill:none;stroke:var(--mu);stroke-width:2;flex:none}
+.nk-avatar-photo{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}
+.av.has-photo{overflow:hidden;padding:0}
+
+.nk-profile-page{max-width:1040px;margin:0 auto;padding:30px 32px 48px}
+.nk-profile-page h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.nk-profile-page .nk-profile-lead{margin:6px 0 22px;color:var(--mu);font-size:13px}
+.nk-profile-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:22px;margin-bottom:16px}
+.nk-profile-card h2{margin:0 0 16px;font-size:14px;letter-spacing:.02em}
+.nk-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px}
+.nk-profile-field{min-width:0}
+.nk-profile-field label,.nk-profile-field .nk-label{display:block;margin-bottom:6px;color:var(--mu);font-size:11px;font-weight:600}
+.nk-profile-field input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--card);color:var(--tx);font:inherit;font-size:13px}
+.nk-profile-field input[readonly]{background:var(--bg);color:var(--mu)}
+.nk-profile-value{min-height:22px;color:var(--tx);font-size:13px;overflow-wrap:anywhere}
+.nk-profile-photo-row{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.nk-profile-preview{width:76px;height:76px;border-radius:50%;background:var(--pr2);color:var(--pr);display:grid;place-items:center;font-size:22px;font-weight:700;overflow:hidden;flex:none}
+.nk-profile-preview img{width:100%;height:100%;object-fit:cover}
+.nk-profile-photo-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.nk-profile-photo-actions input{max-width:100%;font-size:12px}
+.nk-profile-photo-actions small{color:var(--mu);font-size:11px}
+.nk-profile-actions{display:flex;align-items:center;gap:14px;margin-top:18px}
+.nk-profile-save{border:0;border-radius:9px;padding:10px 16px;background:var(--pr);color:#fff;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.nk-profile-save:disabled{opacity:.65;cursor:wait}
+.nk-profile-status{margin:0;color:var(--mu);font-size:12px}
+.nk-profile-status[data-state="error"]{color:#b42318}
+.nk-profile-status[data-state="success"]{color:#16803c}
+.nk-profile-back{display:inline-flex;margin-bottom:14px;color:var(--pr);text-decoration:none;font-size:12px;font-weight:600}
+@media(max-width:860px){.nk-profile-page{padding:22px 16px 36px}}
+@media(max-width:860px){.nk-header-profile{display:flex!important;align-items:center;gap:8px}.nk-header-profile>.av{display:grid!important}.nk-header-profile .nk-header-user{display:none!important}}
+@media(max-width:520px){.nk-profile-grid{grid-template-columns:1fr}.nk-profile-card{padding:16px}.nk-profile-page h1{font-size:23px}}

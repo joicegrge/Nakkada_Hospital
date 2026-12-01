@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" class="nk-auth-pending" data-auth-protected data-role-required="ADMIN" data-permission-required="administration.manage_users">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>User Management · Nakkada Mission Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="nakkada-ui.css"><link rel="stylesheet" href="nakkada-profile.css"><script src="nakkada-theme.js"></script><script src="nakkada-auth.js"></script>
+</head>
+<body class="page-user-management">
+  <svg width="0" height="0" class="nk-icon-sprite" aria-hidden="true"><defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 006 1V4a3 3 0 00-3 0zM15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-6 1"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18V6M3 14h18v4M21 14v-3a3 3 0 00-3-3h-7v6"/><circle cx="7" cy="11" r="1.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  </defs></svg>
+  <header class="top"><div class="logo"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="logo-text"><b>Nakkada</b><small>Mission Hospital · Neuro Psychiatric Centre</small></span></div><div class="sp"></div><a class="me nk-header-profile" href="profile.html" aria-label="Open user profile"><span class="av" data-profile-avatar aria-hidden="true"></span><span class="nk-header-user"><span data-profile-name></span><small data-profile-subtitle></small></span></a><button class="ib nk-logout" type="button" data-nk-logout aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></button></header>
+  <div class="shell">
+    <aside class="side" aria-label="Main navigation"><h6>Overview</h6><a data-permission="dashboard.view" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a><h6>Patient care</h6><a data-permission="op_registration.view" href="op-registration.html"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>OP registration</a><a data-permission="initial_assessment.view" href="initial-assessment.html"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Initial assessment</a><a data-permission="mse.view" href="mental-status-exam.html"><svg class="i" aria-hidden="true"><use href="#i-brain"/></svg>MSE examination</a><h6>Inpatient care</h6><a data-permission="inpatient_care.view" href="bed-allocation.html#inpatient-admissions"><svg class="i" aria-hidden="true"><use href="#i-bed"/></svg>Bed allocation</a><h6>Reports</h6><a data-permission="reports.view" href="records.html"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Reports</a><h6 data-role-admin hidden>Administration</h6><a data-role-admin hidden href="user-management.html" class="on" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>User management</a><a data-role-admin hidden href="role-permissions.html"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Role &amp; permissions</a><div class="prot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><b>Patient information</b>Clinical records are available to authorized hospital staff.</div><a class="nk-sidebar-profile" href="profile.html" aria-label="Open user profile"><span class="av s" data-profile-avatar aria-hidden="true"></span><span class="nk-profile-copy"><strong data-profile-name></strong><small data-profile-subtitle></small></span><svg class="nk-profile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></aside>
+    <main><div class="nk-admin-page">
+      <h1>User Management</h1><p class="nk-admin-lead">Manage hospital accounts, roles, and account access.</p>
+      <div class="nk-admin-toolbar"><input id="user-search" type="search" placeholder="Search name, email, or employee ID" aria-label="Search users"><select id="role-filter" aria-label="Filter by role"><option value="">All roles</option><option value="ADMIN">Hospital Administrator</option><option value="DOCTOR">Doctor</option><option value="CLINICAL_DOCUMENTATION_ASSISTANT">Clinical Documentation Assistant</option></select><select id="status-filter" aria-label="Filter by account status"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select><button class="nk-admin-primary" id="add-user" type="button">＋ Add User</button></div>
+      <p id="user-message" class="nk-admin-message" role="status" aria-live="polite"></p>
+      <section class="nk-admin-card" aria-label="Hospital users"><div class="nk-admin-table-wrap"><table class="nk-admin-table"><thead><tr><th>Full Name</th><th>Email</th><th>Employee ID</th><th>Designation</th><th>Department</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="user-rows"></tbody></table><div class="nk-admin-empty" id="user-empty">Loading users…</div></div></section>
+    </div></main>
+  </div>
+  <dialog class="nk-admin-dialog" id="user-dialog"><form id="user-form"><div class="nk-admin-dialog-head"><h2 id="dialog-title">Add User</h2><button class="nk-admin-secondary" id="close-dialog" type="button" aria-label="Close">Close</button></div><div class="nk-admin-dialog-body"><div class="nk-admin-form-grid">
+    <div class="nk-admin-form-field"><label for="user-name">Full Name</label><input id="user-name" name="name" autocomplete="name" maxlength="120" required></div>
+    <div class="nk-admin-form-field"><label for="user-email">Email Address</label><input id="user-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+    <div class="nk-admin-form-field"><label for="user-employee">Employee ID</label><input id="user-employee" name="employeeId" maxlength="64"></div>
+    <div class="nk-admin-form-field"><label for="user-phone">Phone Number</label><input id="user-phone" name="phoneNumber" type="tel" maxlength="32"></div>
+    <div class="nk-admin-form-field"><label for="user-designation">Designation</label><input id="user-designation" name="designation" maxlength="120"></div>
+    <div class="nk-admin-form-field"><label for="user-department">Department</label><input id="user-department" name="department" maxlength="120"></div>
+    <div class="nk-admin-form-field"><label for="user-role">Role</label><select id="user-role" name="role" required><option value="DOCTOR" selected>Doctor</option><option value="ADMIN">Hospital Administrator</option><option value="CLINICAL_DOCUMENTATION_ASSISTANT">Clinical Documentation Assistant</option></select></div>
+    <div class="nk-admin-form-field" id="user-status-field"><label for="user-status">Account Status</label><select id="user-status" name="status"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select></div>
+    <div class="nk-admin-form-field full" id="password-field"><label for="user-password">Initial Password</label><input id="user-password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password"><small>Use 12 to 72 bytes. The password is stored only as a bcrypt hash.</small></div>
+  </div><p id="dialog-message" class="nk-admin-message" role="status" aria-live="polite"></p></div><div class="nk-admin-dialog-actions"><button class="nk-admin-secondary" id="cancel-dialog" type="button">Cancel</button><button class="nk-admin-primary" id="save-user" type="submit">Save User</button></div></form></dialog>
+  <dialog class="nk-admin-dialog" id="view-dialog"><div class="nk-admin-dialog-head"><h2>User Details</h2><button class="nk-admin-secondary" type="button" data-close-view>Close</button></div><div class="nk-admin-dialog-body"><div class="nk-admin-form-grid" id="user-details"></div></div></dialog>
+  <script src="user-management.js"></script>
+</body>
+</html>

@@ -91,3 +91,11 @@
 /* primary / active states must stay blue (re-asserted after the generated overrides) */
 :root[data-theme="dark"] .pill.on,:root[data-theme="dark"] .form-actions .primary,:root[data-theme="dark"] .form-submit .primary,:root[data-theme="dark"] .form-actions .btn-primary,:root[data-theme="dark"] .btn-primary,:root[data-theme="dark"] .mf .b1,:root[data-theme="dark"] .rb,:root[data-theme="dark"] .nke footer .nke-save{background:#2563eb;border-color:#2563eb;color:#fff}
 :root[data-theme="dark"] .pill[data-f=c]{background:#3a1618;border-color:#6b2a2e;color:#ff6b70}
+/* Optional attachment controls shared by registration and assessment forms. */
+.upload-help{display:block;color:var(--mu);font-size:11px;margin-top:6px}
+.attachment-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.attachment-list li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px;min-width:0}
+.attachment-list li span{overflow-wrap:anywhere;flex:1}
+.attachment-list button{border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--tx);padding:4px 9px;font-size:11px}
+.nk-logout{cursor:pointer}.nk-logout:hover{color:var(--tx);border-color:var(--pr)}.nk-logout:disabled{opacity:.6;cursor:wait}
+.nk-auth-error-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--tx)}.nk-auth-error-card{width:min(100%,440px);padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 18px 44px rgba(0,0,0,.18)}.nk-auth-error-card h1{margin:0;font-size:22px}.nk-auth-error-card p{color:var(--mu);line-height:1.6}.nk-auth-error-card>div{display:flex;align-items:center;gap:16px;margin-top:18px}.nk-auth-error-card button{padding:9px 14px;border:0;border-radius:8px;background:var(--pr);color:#fff;font:inherit;font-weight:600;cursor:pointer}.nk-auth-error-card a{color:var(--pr);font-size:13px}

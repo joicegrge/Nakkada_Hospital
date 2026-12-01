@@ -1,19 +1,117 @@
-/* Nakkada Mission Hospital – shared browser-storage data layer (prototype).
-   Used by the dashboard, OP registration, Records and Bed Allocation pages.
-   Everything is stored in this browser's localStorage. */
+/* Nakkada Mission Hospital – MongoDB-backed clinical data access layer. */
 (function (w) {
   'use strict';
   const K = {
-    patients: 'nakkada_patients',
-    covers: 'nakkada_file_covers',
-    assess: 'nakkada_assessments',
-    tickets: 'nakkada_tickets',
-    adm: 'nakkada_admissions',
-    beds: 'nakkada_beds',
-    log: 'nakkada_bed_log'
+    patients: 'patients',
+    covers: 'covers',
+    assess: 'assess',
+    mse: 'mse',
+    tickets: 'tickets',
+    adm: 'adm',
+    beds: 'beds',
+    log: 'log'
   };
-  const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) || (v && typeof v === 'object') ? v : (k === K.beds ? {} : []); } catch (e) { return k === K.beds ? {} : []; } };
-  const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const ENDPOINT = {patients:'patients',covers:'covers',assess:'assessments',mse:'mse',tickets:'tickets',adm:'admissions',beds:'beds',log:'bed-log'};
+  const ID_FIELD = {patients:'patientId',covers:'coverId',assess:'assessmentId',mse:'mseId',tickets:'id',adm:'id',beds:'id',log:'id'};
+  const memory = Object.create(null), baseline = Object.create(null), collectionErrors = Object.create(null), collectionLoads = Object.create(null); let readyError = null, sessionPromise = null, writeQueue = Promise.resolve();
+  const empty = k => k === K.beds ? {} : [];
+  const read = k => { if (collectionErrors[k]) throw collectionErrors[k]; if (!Object.prototype.hasOwnProperty.call(memory,k)) throw new Error('Patient data is not loaded from the hospital server.'); return memory[k]; };
+  function api(path, options) { if (!w.NKAuth) return Promise.reject(new Error('Authentication service is unavailable.')); return w.NKAuth.request(path, options); }
+  async function expect(response) { if (!response.ok) { let msg='Hospital data request failed ('+response.status+').'; try { const body=await response.json(); if(body&&body.error)msg=body.error; } catch(e){} throw new Error(msg); } return response; }
+  function rowMap(value,k) { if(k===K.beds) return Object.entries(value||{}).map(([id,v])=>Object.assign({id},v)); return Array.isArray(value)?value:[]; }
+  function clone(value){return JSON.parse(JSON.stringify(value));}
+  function write(k,v) {
+    if(!Object.prototype.hasOwnProperty.call(ENDPOINT,k)) throw new Error('Unsupported clinical data collection.');
+    if(readyError) throw readyError;
+    if(collectionErrors[k])throw collectionErrors[k];
+    if(!Object.prototype.hasOwnProperty.call(memory,k))throw new Error('Patient data collection is not loaded.');
+    const target=clone(v);
+    const normalized=rowMap(target,k);normalized.forEach((row,index)=>{if(!row[ID_FIELD[k]]){const key=row.patientId||row.fileNumber||row.bedId||('row-'+index);row[ID_FIELD[k]]='LEGACY-'+String(key).replace(/[^a-zA-Z0-9_-]/g,'-');}});
+    memory[k]=k===K.beds?Object.fromEntries(normalized.map(({id,...rest})=>[id,rest])):target;
+    writeQueue=writeQueue.then(async()=>{
+      const old=rowMap(baseline[k],k), next=rowMap(target,k), idField=ID_FIELD[k], before=new Map(old.map(x=>[String(x[idField]||''),x])), after=new Map(next.map(x=>[String(x[idField]||''),x]));
+      for(const [id,row] of after){if(!id)throw new Error('Clinical record is missing its identifier.');const prev=before.get(id),path='/api/data/'+ENDPOINT[k]+'/'+encodeURIComponent(id);
+        if(prev&&JSON.stringify(clinicalFields(prev))===JSON.stringify(clinicalFields(row)))continue;
+        const response=prev?await api(path,{method:'PATCH',body:JSON.stringify(row)}):await api('/api/data/'+ENDPOINT[k],{method:'POST',body:JSON.stringify(row)});await expect(response);
+        if(prev){
+          const result=await response.json(),activity=result.activity;
+          if(activity){
+            const visible=rowMap(memory[k],k).find(item=>String(item[idField]||'')===id),saved=rowMap(baseline[k],k).find(item=>String(item[idField]||'')===id),events=[...(Array.isArray(row.activityLog)?row.activityLog:[]),...(visible&&Array.isArray(visible.activityLog)?visible.activityLog:[]),...(saved&&Array.isArray(saved.activityLog)?saved.activityLog:[]),activity],unique=new Map();
+            events.forEach(event=>unique.set([event.userId||'',event.at||'',event.action||''].join('|'),event));
+            row.activityLog=[...unique.values()].slice(-200);row.updatedAt=activity.at;row.updatedByName=activity.name;row.updatedByRole=activity.role;
+            if(visible&&visible!==row){visible.activityLog=clone(row.activityLog);visible.updatedAt=row.updatedAt;visible.updatedByName=row.updatedByName;visible.updatedByRole=row.updatedByRole;}
+          }
+        }
+      }
+      for(const [id] of before)if(!after.has(id)){const response=await api('/api/data/'+ENDPOINT[k]+'/'+encodeURIComponent(id),{method:'DELETE'});await expect(response);}
+      // Keep the comparison snapshot independent from the mutable in-memory rows.
+      // Otherwise editing a row mutates both `before` and `after`, causing later
+      // section saves (including Initial Assessment history fields) to be skipped.
+      baseline[k]=clone(target);
+    }).catch(error=>{readyError=error;throw error;});
+    return v;
+  }
+  const flush = () => writeQueue;
+  let doctorListPromise = null, doctorList = [];
+  const loadDoctors = () => {
+    if (!doctorListPromise) {
+      doctorListPromise = (async () => {
+        const response = await expect(await api('/api/auth/doctors'));
+        const body = await response.json();
+        doctorList = Array.isArray(body.doctors) ? body.doctors.filter(doctor => doctor && typeof doctor.name === 'string' && doctor.name.trim()) : [];
+        return doctorList;
+      })().catch(error => { doctorListPromise = null; throw error; });
+    }
+    return doctorListPromise;
+  };
+  const doctorOptions = selected => {
+    const choices = doctorList.map(doctor => doctor.name.trim());
+    const current = String(selected || '').trim();
+    if (current && !choices.includes(current)) choices.unshift(current);
+    return '<option value="">' + (choices.length ? 'Select a doctor…' : 'No active doctors available') + '</option>' +
+      choices.map(name => '<option value="' + esc(name) + '"' + (name === current ? ' selected' : '') + '>' + esc(name) + '</option>').join('');
+  };
+  async function verifyDataSession(){
+    if(!sessionPromise)sessionPromise=(async()=>{
+      if(!w.NKAuth)throw new Error('Authentication service is unavailable.');
+      const session=await w.NKAuth.verifySession();if(session.state!=='valid')throw new Error('Your authenticated session could not be verified.');
+      return w.NKAuth.getCurrentUser()||{};
+    })().catch(error=>{sessionPromise=null;throw error;});
+    return sessionPromise;
+  }
+  async function fetchCollection(k){
+    const user=await verifyDataSession(),allowed={patients:'op_registration.view',covers:'op_registration.view',assess:'initial_assessment.view',mse:'mse.view',tickets:'op_registration.view',adm:'inpatient_care.view',beds:'inpatient_care.view',log:'inpatient_care.view'};
+    if(user.role!=='ADMIN'&&!(user.permissions||[]).includes(allowed[k])){memory[k]=empty(k);baseline[k]=clone(memory[k]);return;}
+    const items=[];
+    for(let page=1;;page++){const response=await expect(await api('/api/data/'+ENDPOINT[k]+'?page='+page+'&limit=200'));const body=await response.json(),batch=body.items||[];items.push(...batch);if(batch.length<200)break;}
+    if(k!==K.beds)items.forEach((row,index)=>{if(!row[ID_FIELD[k]]){const key=row.patientId||row.fileNumber||('row-'+index);row[ID_FIELD[k]]='LEGACY-'+String(key).replace(/[^a-zA-Z0-9_-]/g,'-');}});
+    memory[k]=k===K.beds?Object.fromEntries(items.map(({id,...rest})=>[id,rest])):items;baseline[k]=clone(memory[k]);delete collectionErrors[k];
+  }
+  function loadCollections(keys){
+    return (async()=>{
+      await verifyDataSession();
+      const unique=[...new Set(keys)].filter(k=>ENDPOINT[k]);
+      const pending=unique.map(k=>{
+        if(Object.prototype.hasOwnProperty.call(memory,k)&&!collectionErrors[k])return Promise.resolve({key:k});
+        if(!collectionLoads[k])collectionLoads[k]=fetchCollection(k).catch(error=>{collectionErrors[k]=error;throw error;}).finally(()=>{delete collectionLoads[k];});
+        return collectionLoads[k].then(()=>({key:k}),error=>({key:k,error:error}));
+      });
+      const results=await Promise.all(pending),failed=results.filter(item=>item.error);
+      if(failed.length)throw new Error('Could not load hospital data: '+failed.map(item=>ENDPOINT[item.key]).join(', ')+'. '+(failed[0].error&&failed[0].error.message||''));
+      return true;
+    })();
+  }
+  const reportPage=document.body&&document.body.classList.contains('page-records');
+  const ready=loadCollections(reportPage?[]:Object.keys(ENDPOINT)).catch(error=>{readyError=error;throw error;});
+  /* The report UI loads a compact server-side patient page and one selected report on demand. */
+  const loadAll=()=>loadCollections(Object.keys(ENDPOINT));
+  const saveFile = async (file, ownerType, ownerId, category, patientId) => { const form=new FormData();form.append('file',file);form.append('ownerType',ownerType);form.append('ownerId',ownerId);if(category)form.append('category',category);if(patientId)form.append('patientId',patientId);const r=await expect(await api('/api/patient-documents',{method:'POST',body:form}));return r.json(); };
+  const getFile = async id => { if(!id)return null;const r=await expect(await api('/api/patient-documents/'+encodeURIComponent(id)));return {blob:await r.blob(),name:r.headers.get('X-File-Name')||''}; };
+  const updateFileMetadata = async (id,name) => { if(!id)return;const r=await expect(await api('/api/patient-documents/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({name:name})}));return r.json(); };
+  const deleteFile = async id => { if(!id)return;await expect(await api('/api/patient-documents/'+encodeURIComponent(id),{method:'DELETE'})); };
+  const listFiles = async (ownerId, ownerType) => { const query=new URLSearchParams();if(ownerId)query.set('ownerId',ownerId);if(ownerType)query.set('ownerType',ownerType);const suffix=query.toString();const r=await expect(await api('/api/patient-documents'+(suffix?'?'+suffix:'')));const body=await r.json();return body.items||[]; };
+  const deleteFiles = async ids => { for(const id of new Set((ids||[]).filter(Boolean)))await deleteFile(id); };
+  function clinicalFields(row){const out={};Object.keys(row||{}).sort().forEach(key=>{if(!['_id','createdAt','updatedAt','createdByUserId','createdByName','createdByRole','updatedByUserId','updatedByName','updatedByRole','editorUserIds','activityLog','editLog','historicalImport','createdBy','updatedBy'].includes(key))out[key]=row[key];});return out;}
   const pad = (n, l) => String(n).padStart(l || 2, '0');
   const dayKey = (d) => { d = d ? new Date(d) : new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -63,7 +161,7 @@
     if (b && b.state) return Object.assign({}, b);
     return { state: 'vacant' };
   }
-  function setBed(bedId, obj) { const m = read(K.beds); if (obj) m[bedId] = obj; else delete m[bedId]; write(K.beds, m); }
+  function setBed(bedId, obj) { const m = read(K.beds); m[bedId] = obj || { state: 'vacant', since: new Date().toISOString() }; write(K.beds, m); }
   function logEvent(type, bedId, p, note) {
     const l = read(K.log);
     l.push({ at: new Date().toISOString(), type: type, bedId: bedId, patientId: p && p.patientId || '', name: p && (p.patientName || p.name) || '', note: note || '' });
@@ -115,20 +213,41 @@
   }
 
   w.NK = {
-    K: K, read: read, write: write, esc: esc, dayKey: dayKey, fmtDT: fmtDT, fmtD: fmtD, fmtT: fmtT, nowLocalInput: nowLocalInput, inputToIso: inputToIso,
+    K: K, read: read, write: write, ready: ready, loadAll: loadAll, flush: flush, esc: esc, dayKey: dayKey, fmtDT: fmtDT, fmtD: fmtD, fmtT: fmtT, nowLocalInput: nowLocalInput, inputToIso: inputToIso,
+    saveFile: saveFile, getFile: getFile, updateFileMetadata:updateFileMetadata, deleteFile: deleteFile, listFiles: listFiles, deleteFiles: deleteFiles,
+    loadDoctors: loadDoctors, doctorOptions: doctorOptions,
     TICKET_STATUS: TICKET_STATUS, TICKET_CLASS: TICKET_CLASS, createTicket: createTicket, setTicketStatus: setTicketStatus,
     WARDS: WARDS, BEDS: BEDS, activeAdmissions: activeAdmissions, activeAdmissionOf: activeAdmissionOf, bedInfo: bedInfo, patientById: patientById,
     allocate: allocate, transfer: transfer, discharge: discharge, reserve: reserve, setBedState: setBedState
   };
+  w.addEventListener('unhandledrejection',function(event){if(!readyError)return;const notice=document.createElement('div');notice.setAttribute('role','alert');notice.style.cssText='position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;padding:14px 18px;background:#8b1e2d;color:#fff;border-radius:10px;font:14px system-ui;box-shadow:0 8px 28px #0003';notice.textContent='Changes were not saved to the hospital server. '+(event.reason&&event.reason.message||'Reconnect and retry.');document.body.appendChild(notice);});
+  /* Keep the shared sidebar's selected state aligned with the current page and inpatient anchor. */
+  const currentPage = location.pathname.split('/').pop() || 'index.html';
+  const pageLinks = [...document.querySelectorAll('.side a[href]')].filter(a => a.getAttribute('href').split('#')[0] === currentPage);
+  if (pageLinks.length) {
+    const hashMatch = pageLinks.find(a => a.getAttribute('href').split('#')[1] === location.hash.slice(1));
+    (hashMatch || pageLinks[0]).classList.add('on');
+  }
+  w.NK.deletePatient = async function (patientId) {
+    const patient = read(K.patients).find(p => p.patientId === patientId);
+    if (!patient) return false;
+    await flush();
+    await expect(await api('/api/data/patients/' + encodeURIComponent(patientId), { method: 'DELETE' }));
+    const linkedKeys=[K.patients,K.covers,K.assess,K.mse,K.tickets,K.adm,K.log];
+    linkedKeys.forEach(key=>{const rows=read(key).filter(row=>row.patientId!==patientId&&!(key===K.covers&&!row.patientId&&patient.fileNumber&&row.fileNumber===patient.fileNumber));memory[key]=rows;baseline[key]=clone(rows);});
+    const beds=read(K.beds);Object.keys(beds).forEach(id=>{if(beds[id]&&beds[id].patientId===patientId)delete beds[id];});memory[K.beds]=beds;baseline[K.beds]=clone(beds);
+    return true;
+  };
+  // Legacy browser data is intentionally retained for explicit migration.
 })(window);
 
 /* ---------- Editing with audit trail (who changed it, and when) ---------- */
 (function (w) {
   'use strict';
   const NK = w.NK, esc = NK.esc, K = NK.K;
-  const EDITOR_KEY = 'nakkada_editor_name', DEFAULT_EDITOR = 'Dr. Thomas Mathew';
-  NK.getEditor = () => { try { return localStorage.getItem(EDITOR_KEY) || DEFAULT_EDITOR; } catch (e) { return DEFAULT_EDITOR; } };
-  NK.setEditor = (n) => { try { localStorage.setItem(EDITOR_KEY, n); } catch (e) { /* ignore */ } };
+  const DEFAULT_EDITOR = 'Authenticated user';
+  NK.getEditor = () => (w.NKAuth && w.NKAuth.getCurrentUser() && w.NKAuth.getCurrentUser().name) || DEFAULT_EDITOR;
+  NK.setEditor = () => {};
   NK.nkey = (s) => (s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
   /* Field definitions: k = stored key, l = label, t = input type, o = options, full = full row, req = required */
@@ -141,9 +260,12 @@
       { k: 'address', l: 'Address', t: 'textarea', full: true },
       { k: 'pin', l: 'PIN' }, { k: 'mobile', l: 'Mobile / telephone', t: 'tel' },
       { k: 'sex', l: 'Sex', t: 'select', o: SEX }, { k: 'age', l: 'Age', t: 'number' },
-      { k: 'departmentDoctor', l: 'Dept. / doctor to be consulted' },
+      { k: 'dob', l: 'Date of birth', t: 'date' }, { k: 'fileNumber', l: 'File number' },
+      { k: 'guardianName', l: 'Guardian name' }, { k: 'guardianRelation', l: 'Relationship with patient' },
+      { k: 'religion', l: 'Religion' }, { k: 'bloodGroup', l: 'Blood group', t: 'select', o: BG },
+      { k: 'departmentDoctor', l: 'Dept. / doctor to be consulted', t: 'doctor' },
       { k: 'diabetic', l: 'Diabetic', t: 'select', o: YN },
-      { k: 'medicineAllergy', l: 'Allergic to any medicine' },
+      { k: 'takingMedicine', l: 'Taking any medicine', t: 'select', o: YN }, { k: 'medicineAllergy', l: 'Medicine allergy' },
       { k: 'bookedEarlier', l: 'Booked earlier', t: 'select', o: YN },
       { k: 'bookingNumber', l: 'Booking number', showIf: ['bookedEarlier', 'Yes'] },
       { k: 'patientSignature', l: 'Name & signature' }, { k: 'registrationDate', l: 'Registration date', t: 'date' }
@@ -169,39 +291,38 @@
       TA('appearance', '1. Appearance'), TA('motorActivity', '2. Motor activity'), TA('speechActivity', '3. Speech activity'), TA('mood', '4. Mood'),
       TA('alertness', '5. Alertness'), TA('thoughts', '6. Thoughts'), TA('perceptions', '7. Perceptions'),
       TA('orientation', 'Orientation'), TA('memory', 'Memory'), TA('mathematicalAbility', 'Simple mathematical operation'), TA('abstractThinking', 'Abstract thinking'), TA('attitude', 'Attitude'),
-      TA('physicalExamination', 'Physical examination'), TA('investigations', 'Investigations'), TA('diagnosis', 'Diagnosis'), TA('treatment', 'Treatment'),
-      { k: 'doctor', l: 'Doctor', full: true }
+      TA('physicalExamination', 'Physical examination'), TA('investigations', 'Investigations'),
+      { k: 'doctor', l: 'Doctor', t: 'doctor', full: true }
     ]
   };
 
   /* Medical file cover helpers (shared by Records, Medical Files and the dashboard) */
   NK.FC = ['fileNumber', 'fileDate', 'coverPatientName', 'coverAge', 'coverSex', 'guardianName', 'guardianRelation', 'dob', 'homeAddress', 'religion', 'bloodGroup', 'coverPhone', 'coverDepartment'];
-  NK.coversFor = (p, all) => (all || NK.read(K.covers)).filter((c) => c.patientId ? c.patientId === p.patientId : NK.nkey(c.patientName || c.coverPatientName) === NK.nkey(p.patientName));
+  NK.coversFor = (p, all) => (all || NK.read(K.covers)).filter((c) => c.patientId === p.patientId || (!c.patientId && p.fileNumber && c.fileNumber === p.fileNumber));
   NK.fileOf = (p) => {
     const cs = NK.coversFor(p), c = cs[cs.length - 1] || null, file = {};
     NK.FC.forEach((f) => { file[f] = c && c[f] != null ? c[f] : (p[f] || ''); });
     return { file: file, cover: c };
   };
-  NK.sameAssessment = (a, b) => a.assessmentId || b.assessmentId ? a.assessmentId === b.assessmentId : (a.savedAt === b.savedAt && NK.nkey(a.patientName) === NK.nkey(b.patientName));
+  NK.sameAssessment = (a, b) => a.assessmentId || b.assessmentId ? a.assessmentId === b.assessmentId : (!!a.patientId && a.patientId === b.patientId && a.savedAt === b.savedAt);
 
   /* Write an edit: updates the record, stamps who/when and appends to its change history. */
   NK.applyEdit = (key, finder, vals, meta, create) => {
     const all = NK.read(key); let rec = finder(all);
     if (!rec) { if (!create) throw new Error('Record not found'); rec = Object.assign({}, create); all.push(rec); }
     Object.keys(vals).forEach((k) => { rec[k] = vals[k]; });
-    rec.updatedAt = meta.at; rec.updatedBy = meta.by;
-    (rec.editLog = rec.editLog || []).push({ at: meta.at, by: meta.by, why: meta.why || '', changes: meta.changes });
+    rec.updatedAt = meta.at;
     NK.write(key, all); return rec;
   };
   /* When a patient is renamed, keep tickets, admissions, assessments and file covers linked to them. */
   NK.renameLinks = (pid, oldName, newName) => {
-    const same = (n) => NK.nkey(n) === NK.nkey(oldName);
     const fix = (key, test, fn) => { const all = NK.read(key); let hit = false; all.forEach((x) => { if (test(x)) { fn(x); hit = true; } }); if (hit) NK.write(key, all); };
     fix(K.tickets, (t) => t.patientId === pid, (t) => { t.patientName = newName; });
     fix(K.adm, (a) => a.patientId === pid, (a) => { a.patientName = newName; });
     fix(K.log, (l) => l.patientId === pid, (l) => { l.name = newName; });
-    fix(K.assess, (a) => same(a.patientName), (a) => { a.patientName = newName; });
-    fix(K.covers, (c) => !c.patientId && same(c.patientName || c.coverPatientName), (c) => { c.patientId = pid; c.patientName = newName; });
+    fix(K.assess, (a) => a.patientId === pid, (a) => { a.patientName = newName; });
+    const patient = NK.read(K.patients).find(p => p.patientId === pid);
+    fix(K.covers, (c) => c.patientId === pid || (!c.patientId && patient && patient.fileNumber && c.fileNumber === patient.fileNumber), (c) => { c.patientId = pid; c.patientName = newName; c.coverPatientName = c.coverPatientName || newName; });
     const beds = NK.read(K.beds); let bh = false;
     Object.keys(beds).forEach((b) => { if (beds[b] && beds[b].patientId === pid) { beds[b].name = newName; bh = true; } });
     if (bh) NK.write(K.beds, beds);
@@ -210,16 +331,14 @@
   /* ---- "Last edited" display ---- */
   const clip = (v) => { v = (v == null || v === '') ? '—' : String(v); return v.length > 90 ? v.slice(0, 90) + '…' : v; };
   NK.latestEdit = (recs) => recs.filter((r) => r && r.updatedAt).sort((a, b) => (b.updatedAt < a.updatedAt ? -1 : 1))[0] || null;
-  NK.editedLine = (rec) => rec && rec.updatedAt ? 'Last edited ' + NK.fmtDT(rec.updatedAt) + (rec.updatedBy ? ' by ' + rec.updatedBy : '') : '';
+  NK.editedLine = (rec) => rec && rec.updatedAt ? 'Last edited ' + NK.fmtDT(rec.updatedAt) + ((rec.updatedByName || rec.updatedBy) ? ' by ' + (rec.updatedByName || rec.updatedBy) : '') : '';
   NK.editedHTML = (rec) => {
     if (!rec || !rec.updatedAt) return '';
-    const log = (rec.editLog || []).slice().reverse();
-    const hist = log.length ? '<details><summary>Change history (' + log.length + ')</summary><ul>' + log.map((e) =>
-      '<li><b>' + esc(NK.fmtDT(e.at)) + '</b> · ' + esc(e.by || 'Unknown') + (e.why ? ' — <i>' + esc(e.why) + '</i>' : '') +
-      '<ul>' + (e.changes || []).map((c) => '<li>' + esc(c.label) + ': <s>' + esc(clip(c.from)) + '</s> → <b>' + esc(clip(c.to)) + '</b></li>').join('') + '</ul></li>').join('') + '</ul></details>' : '';
-    return '<div class="nke-last"><span class="nke-when">✎ Last edited <b>' + esc(NK.fmtDT(rec.updatedAt)) + '</b>' + (rec.updatedBy ? ' by <b>' + esc(rec.updatedBy) + '</b>' : '') + '</span>' + hist + '</div>';
-  };
-  NK.editBtn = (kind, extra) => '<button type="button" class="nke-btn" data-edit="' + kind + '"' + (extra || '') + ' aria-label="Edit">✎ Edit</button>';
+    const log = (rec.activityLog || []).slice().reverse();
+    const hist = log.length ? '<details><summary>Activity history (' + log.length + ')</summary><ul>' + log.map((e) => { const fields=Array.isArray(e.changedFields)?e.changedFields.map((key)=>{const definition=Object.values(NK.FIELDS||{}).flat().find((field)=>field.k===key);return definition?definition.l:key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());}):[];const action=(e.action||'updated')==='updated'&&fields.length?'updated '+fields.join(', '):(e.action||'updated');return '<li><b>' + esc(NK.fmtDT(e.at)) + '</b> · ' + esc(e.name || 'Historical record') + ' — ' + esc(action) + '</li>';}).join('') + '</ul></details>' : '';
+    const editor = rec.updatedByName || rec.updatedBy;
+    return '<div class="nke-last"><span class="nke-when">✎ Last edited <b>' + esc(NK.fmtDT(rec.updatedAt)) + '</b>' + (editor ? ' by <b>' + esc(editor) + '</b>' : '') + '</span>' + hist + '</div>';
+  };  NK.editBtn = (kind, extra) => { const permission={patient:'op_registration.edit',cover:'op_registration.edit',assess:'initial_assessment.edit',mse:'mse.edit'}[kind]||'reports.edit',allowed=!w.NKAuth||w.NKAuth.hasPermission(permission);return '<button type="button" class="nke-btn" data-edit="' + kind + '" data-permission-required="'+permission+'"'+(allowed?'':' hidden')+(extra || '')+' aria-label="Edit">✎ Edit</button>'; };
 
   /* ---- Edit dialog ---- */
   NK.openEdit = (cfg) => {
@@ -229,13 +348,14 @@
       const id = 'nke_' + f.k, v = vals[f.k] == null ? '' : String(vals[f.k]);
       const ro = lock.indexOf(f.k) > -1, at = ' id="' + id + '" name="' + f.k + '"' + (f.req ? ' required' : '') + (ro ? ' readonly' : '');
       if (f.t === 'textarea') return '<textarea' + at + ' rows="3">' + esc(v) + '</textarea>';
+      if (f.t === 'doctor') return '<select' + at + '>' + NK.doctorOptions(v) + '</select>';
       if (f.t === 'select') { const o = f.o.slice(); if (v && o.indexOf(v) < 0) o.push(v); return '<select' + at + '><option value="">Select</option>' + o.map((x) => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>'; }
       return '<input' + at + ' type="' + (f.t || 'text') + '"' + (f.t === 'number' ? ' min="0" max="130"' : '') + ' value="' + esc(v) + '">';
     };
     const back = document.createElement('div'); back.className = 'nke-back';
     back.innerHTML = '<form class="nke" role="dialog" aria-modal="true" aria-labelledby="nkeT"><header><div><h2 id="nkeT">' + esc(cfg.title) + '</h2>' + (cfg.sub ? '<p>' + esc(cfg.sub) + '</p>' : '') + '</div><button type="button" class="nke-x" aria-label="Close">×</button></header>' +
       '<div class="nke-body"><div class="nke-grid">' + fields.map((f) => '<div class="nke-f' + (f.full ? ' full' : '') + '" data-k="' + f.k + '"><label for="nke_' + f.k + '">' + esc(f.l) + (f.req ? ' <span class="req">*</span>' : '') + '</label>' + ctl(f) + (lock.indexOf(f.k) > -1 ? '<small>Linked field — change the name from the patient registration.</small>' : '') + '</div>').join('') + '</div>' +
-      '<div class="nke-audit"><h3>Record this change</h3><div class="nke-grid"><div class="nke-f"><label for="nke__by">Edited by <span class="req">*</span></label><input id="nke__by" name="__by" required autocomplete="name" value="' + esc(NK.getEditor()) + '"></div><div class="nke-f"><label for="nke__why">Reason for change (optional)</label><input id="nke__why" name="__why" placeholder="e.g. phone number corrected"></div></div><p class="nke-note">The date and time are saved automatically and shown as “Last edited” on this record.</p></div></div>' +
+      '<div class="nke-audit"><h3>Record this change</h3><div class="nke-grid"><div class="nke-f"><label for="nke__by">Signed in as</label><input id="nke__by" name="__by" readonly value="' + esc(NK.getEditor()) + '"></div><div class="nke-f"><label for="nke__why">Reason for change (optional)</label><input id="nke__why" name="__why" placeholder="e.g. phone number corrected"></div></div><p class="nke-note">The authenticated server session records who made this change and when.</p></div></div>' +
       '<footer><span class="nke-err" role="alert"></span><button type="button" class="nke-cancel">Cancel</button><button type="submit" class="nke-save">Save changes</button></footer></form>';
     document.body.appendChild(back); document.documentElement.classList.add('nke-lock');
     const form = back.querySelector('form'), err = back.querySelector('.nke-err');
@@ -248,9 +368,9 @@
     document.addEventListener('keydown', onKey, true);
     form.addEventListener('change', syncShow); syncShow();
     back.querySelector('.nke-x').addEventListener('click', close); back.querySelector('.nke-cancel').addEventListener('click', close);
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault(); err.textContent = '';
-      const by = form.elements.__by.value.trim(); if (!by) { err.textContent = 'Please enter who is making this change.'; form.elements.__by.focus(); return; }
+      const by = NK.getEditor();
       const out = {}, changes = [];
       fields.forEach((f) => {
         const box = form.querySelector('[data-k="' + f.k + '"]'); let nv = box.hidden ? '' : form.elements[f.k].value.trim();
@@ -258,8 +378,9 @@
         out[f.k] = nv; if (nv !== ov.trim()) changes.push({ k: f.k, label: f.l, from: ov, to: nv });
       });
       if (!changes.length) { err.textContent = 'Nothing was changed.'; return; }
+      const submitButton=e.submitter||form.querySelector('button[type="submit"]');if(submitButton&&submitButton.disabled)return;if(submitButton)submitButton.disabled=true;
       const meta = { at: new Date().toISOString(), by: by, why: form.elements.__why.value.trim(), changes: changes };
-      try { NK.setEditor(by); cfg.onSave(out, meta); } catch (ex) { err.textContent = 'Could not save: ' + (ex && ex.message || 'storage error'); return; }
+      try { cfg.onSave(out, meta); await NK.flush(); } catch (ex) { if(submitButton)submitButton.disabled=false;err.textContent = 'Could not save to the hospital server: ' + (ex && ex.message || 'Reconnect and try again.'); return; }
       close(); if (cfg.onDone) cfg.onDone(meta);
     });
     const first = form.querySelector('.nke-grid input:not([readonly]),.nke-grid select,.nke-grid textarea'); if (first) first.focus();
@@ -276,63 +397,43 @@
     '.nk-sr button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line,#eef2f8);padding:9px 14px;font:inherit;font-size:13px;color:var(--tx,#14213d);cursor:pointer}' +
     '.nk-sr button:last-child{border-bottom:0}.nk-sr button:hover,.nk-sr button:focus{background:rgba(37,99,235,.08);outline:0}.nk-sr small{display:block;color:var(--mu,#667085);font-size:11.5px}.nk-sr p{margin:0;padding:12px 14px;font-size:13px;color:var(--mu,#667085)}';
   document.head.appendChild(st);
-  /* onPick(patient) is called when a result is chosen; by default the patient's record is opened. */
+  /* onPick(patient) is called when selected; default opens an in-page patient summary. */
   NK.attachSearch = function (input, onPick) {
     if (!input) return;
     const box = document.createElement('div'); box.className = 'nk-sr'; box.hidden = true; document.body.appendChild(box);
-    onPick = onPick || ((p) => { location.href = 'records.html?id=' + encodeURIComponent(p.patientId); });
-    let hits = [];
+    onPick = onPick || showPatientSummary;
+    let hits = [], requestNumber = 0, debounceTimer = 0;
     function place() { const r = input.getBoundingClientRect(); box.style.left = r.left + 'px'; box.style.top = (r.bottom + 6) + 'px'; box.style.width = Math.max(r.width, 260) + 'px'; }
-    function render() {
-      const q = input.value.trim().toLowerCase();
+    async function render() {
+      const q = input.value.trim(), current = ++requestNumber;
       if (!q) { box.hidden = true; return; }
-      hits = NK.read(NK.K.patients).filter((p) => [p.patientName, p.patientId, p.mobile, p.fileNumber].join(' ').toLowerCase().indexOf(q) > -1).slice(0, 12);
-      box.innerHTML = hits.length ? hits.map((p, i) => '<button type="button" data-i="' + i + '">' + esc(p.patientName || 'Unnamed patient') + '<small>' + esc(p.patientId) + (p.age ? ' · ' + esc(p.age) + ' yrs' : '') + (p.mobile ? ' · ' + esc(p.mobile) : '') + '</small></button>').join('') : '<p>No patient found for “' + esc(input.value.trim()) + '”.</p>';
-      place(); box.hidden = false;
+      box.innerHTML='<p>Searching hospital records…</p>';place();box.hidden=false;
+      try{const response=await expect(await api('/api/data/patients?q='+encodeURIComponent(q)+'&page=1&limit=12'));const result=await response.json();if(current!==requestNumber)return;hits=result.items||[];box.innerHTML=hits.length?hits.map((p,i)=>'<button type="button" data-i="'+i+'">'+esc(p.patientName||'Unnamed patient')+'<small>'+esc(p.patientId)+(p.fileNumber?' · File '+esc(p.fileNumber):'')+(p.age?' · '+esc(p.age)+' yrs':'')+(p.sex?' · '+esc(p.sex):'')+'</small></button>').join(''):'<p>No patient found for “'+esc(q)+'”.</p>';place();}catch(error){if(current===requestNumber){hits=[];box.innerHTML='<p>Patient search is unavailable from the hospital server.</p>';place();}}
     }
     function pick(i) { const p = hits[i]; if (!p) return; box.hidden = true; input.value = p.patientName || ''; onPick(p); }
-    input.addEventListener('input', render);
+    input.addEventListener('input', () => { clearTimeout(debounceTimer); debounceTimer=setTimeout(render,180); });
     input.addEventListener('focus', render);
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); render(); pick(0); } else if (e.key === 'Escape') box.hidden = true; });
+    input.addEventListener('keydown', async (e) => { if (e.key === 'Enter') { e.preventDefault(); if(!hits.length)await render();pick(0); } else if (e.key === 'Escape') box.hidden = true; });
     box.addEventListener('mousedown', (e) => { const b = e.target.closest('button[data-i]'); if (b) { e.preventDefault(); pick(+b.dataset.i); } });
     document.addEventListener('click', (e) => { if (e.target !== input && !box.contains(e.target)) box.hidden = true; });
     w.addEventListener('resize', () => { if (!box.hidden) place(); });
   };
+  function showPatientSummary(patient){
+    let overlay=document.getElementById('nk-search-patient-summary');if(!overlay){overlay=document.createElement('div');overlay.id='nk-search-patient-summary';overlay.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(8,15,30,.58);display:grid;place-items:center;padding:20px';document.body.appendChild(overlay);}
+    const row=(label,value)=>'<div style="padding:10px 0;border-bottom:1px solid var(--line,#dfe6f1)"><small style="display:block;color:var(--mu,#667085)">'+label+'</small><b>'+esc(value||'—')+'</b></div>';
+    overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="nk-search-summary-title" style="width:min(480px,100%);max-height:90vh;overflow:auto;background:var(--card,#fff);color:var(--tx,#14213d);border:1px solid var(--line,#dfe6f1);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)"><div style="display:flex;justify-content:space-between;align-items:start;gap:12px"><h2 id="nk-search-summary-title" style="margin:0 0 10px">'+esc(patient.patientName||'Patient details')+'</h2><button type="button" data-close aria-label="Close" style="font-size:22px;background:none;color:inherit;border:0;cursor:pointer">×</button></div>'+row('Patient ID',patient.patientId)+row('File Number',patient.fileNumber)+row('Age / Gender',[patient.age,patient.sex].filter(Boolean).join(' / '))+row('Mobile',patient.mobile)+row('Registration Date',patient.registrationDate||'—')+'<p style="display:flex;justify-content:flex-end;margin:18px 0 0"><a href="records.html?id='+encodeURIComponent(patient.patientId)+'" style="color:var(--pr,#2563eb);font-weight:600">Open full patient report →</a></p></section>';
+    const close=()=>overlay.remove();overlay.querySelector('[data-close]').addEventListener('click',close);overlay.addEventListener('click',event=>{if(event.target===overlay)close();});const escape=event=>{if(event.key==='Escape'){close();document.removeEventListener('keydown',escape);}};document.addEventListener('keydown',escape);
+  }
 })(window);
 
 
-/* ---------- Profile menu (Sign out) + printable OP ticket ---------- */
+/* ---------- Printable OP ticket ---------- */
 (function (w) {
   'use strict';
   const NK = w.NK, esc = NK.esc;
-  const st = document.createElement('style');
-  st.textContent =
-    '.me{position:relative;cursor:pointer;user-select:none}.nk-menu{position:absolute;right:0;top:calc(100% + 10px);min-width:190px;background:var(--card,#fff);border:1px solid var(--line,#dfe6f1);border-radius:12px;box-shadow:0 12px 30px rgba(15,30,60,.18);padding:6px;z-index:70;font-weight:500}' +
-    '.nk-menu[hidden]{display:none}.nk-menu .who{padding:8px 10px 8px;border-bottom:1px solid var(--line,#eef2f8);margin-bottom:4px;font-size:12px;font-weight:600}.nk-menu .who small{display:block;font-weight:400;color:var(--mu,#667085)}' +
-    '.nk-menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;font:inherit;font-size:13px;color:#b42318;cursor:pointer}.nk-menu button:hover{background:rgba(180,35,24,.08)}' +
-    '.nk-out{position:fixed;inset:0;z-index:200;background:var(--bg,#f5f8fd);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}.nk-out[hidden]{display:none}.nk-out div{background:var(--card,#fff);border:1px solid var(--line,#dfe6f1);border-radius:16px;padding:32px 36px;max-width:340px}' +
-    '.nk-out h2{margin:0 0 6px;font-size:20px}.nk-out p{margin:0 0 18px;color:var(--mu,#667085);font-size:13px}.nk-out button{background:var(--pr,#2563eb);color:#fff;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer}' +
-    '#nkPrint{display:none}' +
-    '@media print{body.nk-printing>*:not(#nkPrint){display:none!important}body.nk-printing #nkPrint{display:block!important}}';
-  document.head.appendChild(st);
-
-  function menu() {
-    const me = document.querySelector('.top .me'); if (!me) return;
-    me.setAttribute('role', 'button'); me.setAttribute('tabindex', '0'); me.setAttribute('aria-haspopup', 'true');
-    const m = document.createElement('div'); m.className = 'nk-menu'; m.hidden = true;
-    m.innerHTML = '<div class="who">' + esc(NK.getEditor()) + '<small>Consultant Psychiatrist</small></div><button type="button">Sign out</button>';
-    me.appendChild(m);
-    const ov = document.createElement('div'); ov.className = 'nk-out'; ov.hidden = true;
-    ov.innerHTML = '<div><h2>You have been signed out</h2><p>Your session has ended on this device.</p><button type="button">Sign in again</button></div>';
-    document.body.appendChild(ov);
-    const toggle = () => { m.hidden = !m.hidden; };
-    me.addEventListener('click', (e) => { if (!m.contains(e.target)) toggle(); });
-    me.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } else if (e.key === 'Escape') m.hidden = true; });
-    document.addEventListener('click', (e) => { if (!me.contains(e.target)) m.hidden = true; });
-    m.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); m.hidden = true; ov.hidden = false; });
-    ov.querySelector('button').addEventListener('click', () => { ov.hidden = true; });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', menu); else menu();
+  const printStyle = document.createElement('style');
+  printStyle.textContent = '#nkPrint{display:none}@media print{body.nk-printing>*:not(#nkPrint){display:none!important}body.nk-printing #nkPrint{display:block!important}}';
+  document.head.appendChild(printStyle);
 
   /* Printable OP ticket (hides everything else while printing) */
   NK.printTicket = function (t, p) {

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a141b">
+  <title>Staff Sign In · Nakkada Mission Hospital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="nakkada-auth-pages.css">
+</head>
+<body>
+<main class="login-shell">
+    <section class="brand-panel" aria-label="Hospital information">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z" fill="currentColor"/></svg></div>
+        <div><div class="brand-name">Nakkada Mission Hospital</div><span class="brand-sub">Neuro Psychiatric Centre</span><div class="brand-location">Ramanchira, Thiruvalla, Kerala</div></div>
+      </div>
+      <div class="brand-message">
+        <div class="eyebrow">Staff portal</div>
+        <h1>Care Documentation, <span>Simplified.</span></h1>
+        <p>A dedicated workspace for patient registration, psychiatric assessments, and inpatient coordination.</p>
+        <div class="care-list" aria-label="Portal areas">
+          <div class="care-item"><span class="care-icon"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c.7-3.2 3-5 7-5 1.7 0 3 .3 4 1M18 14v7M14.5 17.5h7"/></svg></span>Outpatient registration and patient records</div>
+          <div class="care-item"><span class="care-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>Initial assessment and MSE documentation</div>
+          <div class="care-item"><span class="care-icon"><svg viewBox="0 0 24 24"><path d="M3 19V8h18v11M3 13h18M7 8V5h4v3M13 8V5h4v3"/><path d="M5 19v2M19 19v2"/></svg></span>Admissions and ward coordination</div>
+        </div>
+      </div>
+      <div class="brand-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 20 6v6c0 4.7-3.3 7.7-8 9-4.7-1.3-8-4.3-8-9V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>Internal staff workspace · Nakkada Mission Hospital</div>
+    </section>
+    <section class="form-panel" aria-labelledby="signin-title">
+      <div class="form-panel-inner">
+        <div class="form-eyebrow">Staff access</div>
+        <h2 id="signin-title">Welcome back</h2>
+        <p class="form-intro">Sign in to access your clinical workspace and patient charts.</p>
+        <form id="login-form" method="post">
+          <div class="field">
+            <label class="field-label" for="staff-login"><span>Administrator Email Address</span><small>Required</small></label>
+            <div class="input-wrap"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4 3.4-6 8-6s7.3 2 8 6"/></svg></span><input id="staff-login" name="email" type="email" autocomplete="username" placeholder="Enter your administrator email" required></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="staff-password"><span>Access Token / Password</span><small>Required</small></label>
+            <div class="input-wrap"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><input id="staff-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="password-toggle" id="password-toggle" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div>
+          </div>
+          <div class="form-options"><span class="remember">Session stays in this tab</span><a class="forgot-link" href="forgot-password.html">Forgot password?</a></div>
+          <button class="submit-button" type="submit"><span>Sign In to Clinical Workspace</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="prototype-note"><strong>Authorized administrator access.</strong> Contact hospital administration if your account is inactive.</div>
+      </div>
+    </section>
+  </main>
+<script src="nakkada-auth.js"></script>
+<script>
+    (function(){
+      var password=document.getElementById('staff-password');
+      var toggle=document.getElementById('password-toggle');
+      var form=document.getElementById('login-form');
+      var status=document.getElementById('form-status');
+      toggle.addEventListener('click',function(){var show=password.type==='password';password.type=show?'text':'password';toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Hide password':'Show password');});
+      var email=document.getElementById('staff-login');
+      var submit=form.querySelector('.submit-button');
+      var submitLabel=submit.querySelector('span');
+      var busy=false;
+      function showStatus(message,isError){status.textContent=message;status.style.color=isError?'var(--error)':'var(--muted)';}
+      form.addEventListener('submit',async function(event){
+        event.preventDefault();
+        if(busy)return;
+        if(!form.reportValidity())return;
+        busy=true;submit.disabled=true;submit.setAttribute('aria-busy','true');submitLabel.textContent='Signing in…';showStatus('Verifying your account…',false);
+        try{
+          var response=await window.NKAuth.request('/api/auth/login',{method:'POST',auth:false,handleUnauthorized:false,body:JSON.stringify({email:email.value.trim(),password:password.value})});
+          var result={};try{result=await response.json();}catch(ignore){}
+          if(!response.ok){
+            if(response.status===401)showStatus('Invalid email or password, or this account is inactive. Contact hospital administration if needed.',true);
+            else if(response.status===400)showStatus(result.error||'Enter a valid email and password.',true);
+            else showStatus('The sign-in service is unavailable. Please try again shortly.',true);
+            return;
+          }
+          if(!result.accessToken||!window.NKAuth.setToken(result.accessToken)){
+            showStatus('This browser could not save a secure session. Enable session storage and try again.',true);return;
+          }
+          var session=await window.NKAuth.verifySession();
+          if(session.state==='valid'){window.NKAuth.redirectToDashboard();return;}
+          window.NKAuth.clearSession();
+          if(session.state==='invalid')showStatus('Your session could not be authorized. Sign in again or contact hospital administration.',true);
+          else showStatus('The hospital API could not verify your session. Check the connection and try again.',true);
+        }catch(error){showStatus('Cannot reach the hospital API. Check that the backend is running at the configured address.',true);}
+        finally{busy=false;submit.disabled=false;submit.removeAttribute('aria-busy');submitLabel.textContent='Sign In to Clinical Workspace';}
+      });
+      if(window.NKAuth.getToken()){
+        window.NKAuth.verifySession().then(function(session){
+          if(session.state==='valid')window.NKAuth.redirectToDashboard();
+          else if(session.state==='unavailable')showStatus('An existing session could not be checked. Sign in again after the API is reachable.',true);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

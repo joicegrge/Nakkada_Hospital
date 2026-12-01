@@ -1,231 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nakkada Mission Hospital – Patient Records</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f6f8fc;--card:#fff;--line:#e9eef6;--tx:#0f172a;--mu:#64748b;--pr:#2563eb;--pr2:#eaf1ff;--gr:#16a34a;--gr2:#e8f8ee;--or:#ea8a0c;--or2:#fff3e0;--rd:#e5484d;--rd2:#fdecec;--sh:0 1px 2px rgba(30,58,138,.04),0 8px 24px rgba(30,58,138,.05);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root[data-theme="dark-off"]{--bg:#0b1220;--card:#111a2c;--line:#1f2b42;--tx:#e8eefc;--mu:#93a1bb;--pr:#5b8cff;--pr2:#15264d;--gr2:#10301f;--or2:#37270d;--rd2:#3a1618;--sh:none}}
-:root[data-theme="dark"]{--bg:#0b1220;--card:#111a2c;--line:#1f2b42;--tx:#e8eefc;--mu:#93a1bb;--pr:#5b8cff;--pr2:#15264d;--gr2:#10301f;--or2:#37270d;--rd2:#3a1618;--sh:none}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:#fff;color-scheme:light;color:var(--tx);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-button{font:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:28px;padding:0 24px;height:60px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;font-size:17px;white-space:nowrap}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--pr);display:grid;place-items:center;color:#fff;font-style:normal;font-size:20px;line-height:1}
-.logo small{display:block;font-size:9.5px;font-weight:500;letter-spacing:.02em;color:var(--mu)}
-.tabs{display:flex;gap:26px;height:100%}
-.tabs a{display:flex;align-items:center;color:var(--tx);text-decoration:none;font-size:12.5px;font-weight:500;border-bottom:2px solid transparent}
-.tabs a.on{color:var(--pr);border-color:var(--pr)}
-.sp{flex:1}
-.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--mu);font-size:12px;width:230px;background:var(--card)}
-.search input{border:0;outline:0;background:none;font:inherit;color:var(--tx);width:100%}
-.ib{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mu);display:grid;place-items:center;position:relative}
-.ib b{position:absolute;top:-2px;right:-2px;background:var(--rd);color:#fff;font-size:9px;border-radius:9px;padding:0 4px}
-.me{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;line-height:1.2}.me small{font-weight:400;color:var(--mu);display:block}
-.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7aa7ff,#2563eb);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
-.av.s{width:30px;height:30px;font-size:11px}
-.shell{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 60px)}
-.side{background:var(--card);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:3px}
-.side h6{margin:14px 10px 4px;font-size:10.5px;font-weight:600;color:var(--mu);letter-spacing:.04em}
-.side a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--tx);text-decoration:none;font-size:13px;font-weight:500}
-.side a svg{width:17px;height:17px;stroke:var(--mu);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.side a.on{background:var(--pr2);color:var(--pr)}.side a.on svg{stroke:var(--pr)}
-.side a em{margin-left:auto;font-style:normal;font-size:10.5px;background:var(--pr2);color:var(--pr);border-radius:8px;padding:1px 7px;font-weight:600}
-.prot{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:11px;color:var(--mu)}
-.prot b{display:block;color:var(--tx);font-size:12px;margin:6px 0 2px}
-.prot button{margin-top:10px;border:1px solid var(--pr);background:none;color:var(--pr);border-radius:7px;padding:5px 10px;font-size:11px;font-weight:600}
-main{padding:22px 26px 30px;min-width:0}
-.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:18px;position:relative}
-.hero p{margin:0;color:var(--mu)}
-.hero h1{margin:4px 0 6px;font-size:34px;letter-spacing:-.02em;font-weight:800}
-.hero .g{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:0}
-.sec{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--gr);font-weight:500}.sec:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gr)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:18px}
-.ct{font-size:11.5px;font-weight:700;letter-spacing:.05em;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
-.ct a{font-size:10.5px;font-weight:500;color:var(--pr);text-decoration:none;letter-spacing:0}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
-.stat{position:relative;overflow:hidden;min-height:128px}
-.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--pr2);color:var(--pr)}
-.ico svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.ico.g{background:var(--gr2);color:var(--gr)}.ico.o{background:var(--or2);color:var(--or)}.ico.r{background:var(--rd2);color:var(--rd)}
-.stat .n{font-size:26px;font-weight:700;margin-top:14px;letter-spacing:-.01em}.stat .l{font-size:12px;color:var(--mu)}
-.stat .d{position:absolute;top:18px;right:18px;font-size:11px;font-weight:600;color:var(--gr)}.stat .d.dn{color:var(--rd)}
-.stat svg.sp2{position:absolute;right:14px;bottom:14px;width:46%;height:42px}
-.qa{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
-.qa button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;color:var(--tx);box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;font-size:12.5px;font-weight:600}
-.qa button small{display:block;font-weight:400;color:var(--mu);font-size:11px;margin-top:1px}
-.qa button:hover{border-color:var(--pr)}
-.pills{display:flex;gap:8px;flex-wrap:wrap}
-.pill{border:0;border-radius:20px;padding:6px 16px;font-size:11px;font-weight:500;background:var(--pr2);color:var(--pr)}
-.pill.on{background:var(--pr);color:#fff}
-.dirbar{display:flex;gap:16px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.dirbar .search{flex:1;min-width:200px;width:auto}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;min-width:760px}
-th{font-size:10px;letter-spacing:.05em;color:var(--mu);font-weight:600;text-align:left;padding:11px 14px;background:var(--bg)}
-td{padding:11px 14px;border-top:1px solid var(--line);font-size:12px}
-tbody tr{cursor:pointer}tbody tr:hover,tbody tr.on{background:var(--pr2)}
-.pt{display:flex;align-items:center;gap:10px;font-weight:600}
-.st{display:inline-flex;align-items:center;gap:5px;border-radius:12px;padding:2px 9px;font-size:10.5px;font-weight:600}
-.st:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.st.a{background:var(--gr2);color:var(--gr)}.st.f{background:var(--or2);color:var(--or)}.st.c{background:var(--rd2);color:var(--rd)}.st.n{background:var(--pr2);color:var(--pr)}
-.grid3{display:grid;grid-template-columns:1.35fr 1.1fr 1fr;gap:16px;margin-top:16px;align-items:start}
-.phead{display:flex;gap:16px;align-items:center;margin-bottom:14px}
-.phead .av{width:68px;height:68px;font-size:22px}
-.phead h2{margin:0;font-size:20px;display:inline-block;margin-right:8px}
-.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:11px;color:var(--mu);margin-bottom:14px}.meta b{display:block;color:var(--tx);font-size:13px;margin-top:1px}
-.ptabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
-.ptabs button{background:none;border:0;padding:8px 0;font-size:11.5px;color:var(--mu);border-bottom:2px solid transparent;white-space:nowrap}
-.ptabs button.on{color:var(--pr);border-color:var(--pr);font-weight:600}
-.vit{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
-.vit div,.kv div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:11px;color:var(--mu)}
-.vit b{display:block;font-size:19px;color:var(--tx);margin-top:2px}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.kv b{display:block;color:var(--tx);font-size:12.5px;font-weight:600}
-.tl{position:relative;padding-left:30px;margin:0;list-style:none}
-.tl:before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:1px;background:var(--line)}
-.tl li{position:relative;margin-bottom:14px;font-size:12px}
-.tl li i{position:absolute;left:-30px;top:0;width:22px;height:22px;border-radius:50%;background:var(--pr2);border:1px solid var(--pr);display:block}
-.tl small{color:var(--mu);display:block;font-size:10.5px}
-.rec{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
-.rec .ico{width:34px;height:34px}.rec div{flex:1;font-size:12px;font-weight:600}.rec small{display:block;color:var(--mu);font-weight:400;font-size:10.5px}
-.rec button{border:1px solid var(--line);background:var(--bg);border-radius:7px;font-size:10.5px;padding:4px 12px;color:var(--pr);font-weight:600}
-.prog{display:flex;flex-direction:column;gap:9px}
-.prog div{display:flex;align-items:center;gap:10px;font-size:12px}
-.prog i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:10px;font-style:normal;flex:none}
-.prog .d i{background:var(--gr);border-color:var(--gr);color:#fff}.prog .p i{border-color:var(--pr);background:var(--pr2)}
-.prog span{margin-left:auto;font-size:10.5px;color:var(--mu)}
-.beds{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:10px 0 12px}
-.bed{aspect-ratio:1.25;border-radius:8px;font-size:10px;font-weight:600;display:grid;place-items:center;border:1px solid transparent;cursor:pointer}
-.bed.o{background:var(--pr2);color:var(--pr)}.bed.v{background:var(--gr2);color:var(--gr)}.bed.r{background:var(--or2);color:var(--or)}.bed.x{background:var(--rd2);color:var(--rd)}
-.bed:hover{border-color:currentColor}
-.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--mu)}.leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
-.wb{margin-bottom:11px;font-size:11.5px}.wb div{display:flex;justify-content:space-between;margin-bottom:4px}
-.wb u{display:block;height:6px;border-radius:4px;background:var(--pr2);text-decoration:none;overflow:hidden}.wb u i{display:block;height:100%;background:var(--pr);border-radius:4px}
-.act{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:12px}.act:first-of-type{border-top:0}
-.act i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);flex:none}.act small{display:block;color:var(--mu);font-size:10.5px}.act div{flex:1}
-.tag{font-size:10px;font-weight:600;border-radius:10px;padding:2px 10px}.tag.h{background:var(--rd2);color:var(--rd)}.tag.m{background:var(--or2);color:var(--or)}.tag.l{background:var(--gr2);color:var(--gr)}
-.ap{display:flex;gap:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;align-items:center;font-size:12px}
-.ap .dt{width:48px;text-align:center;background:var(--pr2);color:var(--pr);border-radius:9px;padding:5px 0;font-size:10px;font-weight:600}.dt b{display:block;font-size:18px;line-height:1.1}.ap small{display:block;color:var(--mu);font-size:11px}
-.btn{width:100%;border:1px solid var(--pr);background:none;color:var(--pr);border-radius:9px;padding:9px;font-size:11px;font-weight:600;letter-spacing:.04em}
-.row2{display:grid;grid-template-columns:1fr 1.6fr;gap:16px;margin-top:16px}
-.perf{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.perf div{border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12px;color:var(--mu)}.perf b{display:block;font-size:22px;color:var(--tx);margin:8px 0 2px}.perf em{font-style:normal;font-size:11px;color:var(--gr);font-weight:600}.perf em.dn{color:var(--rd)}
-.bars{display:flex;align-items:flex-end;gap:14px;height:150px;padding-top:10px;border-bottom:1px solid var(--line)}
-.bars>div{flex:1;display:flex;align-items:flex-end;gap:3px;height:100%}.bars i{flex:1;border-radius:3px 3px 0 0;background:var(--pr)}.bars i:nth-child(2){background:#22c3b0}.bars i:nth-child(3){background:#a78bfa}
-.bl{display:flex;gap:14px;font-size:10.5px;color:var(--mu);margin-top:6px}.bl span{flex:1;text-align:center}
-.pb{margin-top:16px;background:var(--pr2);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center}
-.pb .ico{background:var(--pr);color:#fff;width:46px;height:46px;border-radius:50%}.pb b{font-size:14px;letter-spacing:.02em}.pb small{display:block;color:var(--mu);font-size:10.5px}
-footer{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--mu)}
-footer nav{display:flex;gap:26px}
-@media(max-width:1180px){.grid3{grid-template-columns:1fr 1fr}.grid3>:first-child{grid-column:1/-1}.qa{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:1fr 1fr}}
-@media(max-width:860px){.shell{grid-template-columns:1fr}.side{display:none}.tabs,.search.t{display:none}.me span{display:none}.grid3,.row2{grid-template-columns:1fr}.top{gap:12px;padding:0 14px}main{padding:16px 14px}.hero h1{font-size:26px}}
-@media(max-width:520px){.stats{grid-template-columns:1fr}.qa{grid-template-columns:1fr 1fr}.meta{grid-template-columns:1fr 1fr}}
+<html lang="en" class="nk-auth-pending" data-auth-protected data-permission-required="reports.view"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nakkada Mission Hospital – Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-body{background:linear-gradient(180deg,#edf3fc,#f7faff 60%,#fff)}
-.top{border-bottom:0;box-shadow:0 1px 0 #e6edf8;gap:18px}
-.search.t{width:290px;margin-left:30px;border-radius:12px}
-.pill2{background:#e8f8ee;border-radius:20px;padding:6px 14px;font-weight:600}
-.side{background:#eef4fd;border-right:0;padding-top:22px}
-.side a{padding:11px 14px;border-radius:12px}
-.side a.on{background:#dce8fd}
-.prot{background:#fff;border:0}
-.hero{display:block;border-radius:18px;overflow:hidden;min-height:180px;padding:26px 30px;margin-bottom:18px;background:linear-gradient(90deg,#fff 38%,rgba(255,255,255,.85) 52%,rgba(255,255,255,0) 72%),url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDQwNSIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPgo8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjRmOGZlIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZGNlOGY4Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJjb2F0IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZThlZmY5Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJza2luIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjZkNGI4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTliOTk2Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjQwNSIgZmlsbD0idXJsKCNiZykiLz4KPGcgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjciPjxyZWN0IHg9Ijc2MCIgeT0iMzAiIHdpZHRoPSIxNTAiIGhlaWdodD0iMTkwIiByeD0iOCIvPjxyZWN0IHg9IjkzMCIgeT0iMzAiIHdpZHRoPSIxNTAiIGhlaWdodD0iMTkwIiByeD0iOCIvPjwvZz4KPGcgZmlsbD0iI2NmZTBmNiIgb3BhY2l0eT0iLjgiPjxyZWN0IHg9Ijc2MCIgeT0iMTIyIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjYiLz48cmVjdCB4PSI5MTEiIHk9IjMwIiB3aWR0aD0iNiIgaGVpZ2h0PSIxOTAiLz48L2c+CjxyZWN0IHg9IjAiIHk9IjM3MiIgd2lkdGg9IjEyMDAiIGhlaWdodD0iMzMiIGZpbGw9IiNjYmRiZjEiLz4KPGc+PHJlY3QgeD0iMTAxMCIgeT0iMzE4IiB3aWR0aD0iODYiIGhlaWdodD0iODciIHJ4PSIxMCIgZmlsbD0iI2YxZjVmYSIgc3Ryb2tlPSIjZDNkZWVlIiBzdHJva2Utd2lkdGg9IjIiLz4KPGcgZmlsbD0iIzIyYTM1YSI+PGVsbGlwc2UgY3g9IjEwNTMiIGN5PSIyNTAiIHJ4PSIxNiIgcnk9IjYyIi8+PGVsbGlwc2UgY3g9IjEwMjAiIGN5PSIyNzAiIHJ4PSIxNCIgcnk9IjUyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMzUgMTAyMCAyNzApIi8+PGVsbGlwc2UgY3g9IjEwODYiIGN5PSIyNzAiIHJ4PSIxNCIgcnk9IjUyIiB0cmFuc2Zvcm09InJvdGF0ZSgzNSAxMDg2IDI3MCkiLz48L2c+CjxnIGZpbGw9IiMxNjg2NGEiPjxlbGxpcHNlIGN4PSIxMDM2IiBjeT0iMjkwIiByeD0iOSIgcnk9IjM2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTggMTAzNiAyOTApIi8+PGVsbGlwc2UgY3g9IjEwNzAiIGN5PSIyOTAiIHJ4PSI5IiByeT0iMzYiIHRyYW5zZm9ybT0icm90YXRlKDE4IDEwNzAgMjkwKSIvPjwvZz48L2c+CjxlbGxpcHNlIGN4PSI2MTAiIGN5PSI0MDAiIHJ4PSIyNTAiIHJ5PSIxMCIgZmlsbD0iIzlkYjZkOCIgb3BhY2l0eT0iLjM1Ii8+CjxwYXRoIGQ9Ik0zNTAgNDA1QzM1OCAzMzAgNDMwIDI3OCA1MjAgMjU2TDcwMCAyNTZDNzkwIDI3OCA4NjIgMzMwIDg3MCA0MDVaIiBmaWxsPSJ1cmwoI2NvYXQpIiBzdHJva2U9IiNkM2UwZjIiIHN0cm9rZS13aWR0aD0iMyIvPgo8cmVjdCB4PSI1NzIiIHk9IjIxNCIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjU4IiByeD0iMjIiIGZpbGw9IiNlOWI5OTYiLz4KPHBhdGggZD0iTTU0NSAyNTZMNjEwIDM1OEw2NzUgMjU2WiIgZmlsbD0iIzI1NjNlYiIvPgo8cGF0aCBkPSJNNTIwIDI1Nkw1ODAgMjY4TDU1MiAzNTBMNDg4IDMwNloiIGZpbGw9IiNmN2ZhZmYiIHN0cm9rZT0iI2QzZTBmMiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik03MDAgMjU2TDY0MCAyNjhMNjY4IDM1MEw3MzIgMzA2WiIgZmlsbD0iI2Y3ZmFmZiIgc3Ryb2tlPSIjZDNlMGYyIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTU1NiAyNTJDNTQwIDMzMCA1NjYgMzc2IDYxMCAzODBDNjU0IDM3NiA2ODAgMzMwIDY2NCAyNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFmMjkzNyIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGNpcmNsZSBjeD0iNjEwIiBjeT0iMzg0IiByPSIxNyIgZmlsbD0iI2NiZDVlMSIgc3Ryb2tlPSIjMWYyOTM3IiBzdHJva2Utd2lkdGg9IjYiLz4KPHJlY3QgeD0iNzE4IiB5PSIzMTIiIHdpZHRoPSI2NCIgaGVpZ2h0PSIzNCIgcng9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2JjZDBlYyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iNzI2IiB5PSIzMjAiIHdpZHRoPSIyMiIgaGVpZ2h0PSI2IiByeD0iMyIgZmlsbD0iIzI1NjNlYiIvPjxyZWN0IHg9IjcyNiIgeT0iMzMxIiB3aWR0aD0iNDYiIGhlaWdodD0iNSIgcng9IjIuNSIgZmlsbD0iI2NiZDVlMSIvPgo8ZWxsaXBzZSBjeD0iNTQ2IiBjeT0iMTcyIiByeD0iMTAiIHJ5PSIxOCIgZmlsbD0iI2U5Yjk5NiIvPjxlbGxpcHNlIGN4PSI2NzQiIGN5PSIxNzIiIHJ4PSIxMCIgcnk9IjE4IiBmaWxsPSIjZTliOTk2Ii8+CjxlbGxpcHNlIGN4PSI2MTAiIGN5PSIxNjgiIHJ4PSI2NCIgcnk9Ijc2IiBmaWxsPSJ1cmwoI3NraW4pIi8+CjxjaXJjbGUgY3g9IjY5MCIgY3k9Ijk2IiByPSIzMCIgZmlsbD0iIzNiMmEyMiIvPgo8cGF0aCBkPSJNNTQ0IDE2OEM1MzYgOTIgNTc4IDcwIDYxNiA3MkM2NjggNzQgNjgyIDExOCA2NzQgMTY2QzY2NCAxMzIgNjQyIDExMiA2MTIgMTEwQzU4MCAxMTIgNTU2IDEzMCA1NDQgMTY4WiIgZmlsbD0iIzNiMmEyMiIvPgo8ZyBzdHJva2U9IiMzYjJhMjIiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNNTc2IDE1MHExNC04IDI4IDAiLz48cGF0aCBkPSJNNjIwIDE1MHExNC04IDI4IDAiLz48L2c+CjxnIGZpbGw9IiMyYjFkMTciPjxlbGxpcHNlIGN4PSI1OTAiIGN5PSIxNzAiIHJ4PSI2IiByeT0iNy41Ii8+PGVsbGlwc2UgY3g9IjYzNCIgY3k9IjE3MCIgcng9IjYiIHJ5PSI3LjUiLz48L2c+CjxnIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjU5MiIgY3k9IjE2NyIgcj0iMiIvPjxjaXJjbGUgY3g9IjYzNiIgY3k9IjE2NyIgcj0iMiIvPjwvZz4KPHBhdGggZD0iTTYxMiAxNzZxLTQgMTYgMiAyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDA5ZjdmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNNTkyIDIwOHEyMCAxNiA0MCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNjMDY0NWEiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgZmlsbD0iI2YyYTc5YyIgb3BhY2l0eT0iLjQ1Ij48ZWxsaXBzZSBjeD0iNTcxIiBjeT0iMTk4IiByeD0iMTIiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjY1MyIgY3k9IjE5OCIgcng9IjEyIiByeT0iOCIvPjwvZz4KPC9zdmc+Cg==) right center/auto 100% no-repeat,#fff;border:1px solid #e6edf8;box-shadow:var(--sh)}
-.hero h1{font-size:36px}
-.card,.stat,.qa button{border-radius:16px;border-color:#e6edf8}
-.pill{background:#fff;border:1px solid #d9e4f5;color:#334155;padding:7px 20px;font-weight:500}
-.pill.on{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 4px 10px rgba(37,99,235,.3)}
-.pill[data-f=c]{background:#fff1f1;border-color:#f8cfcf;color:#e5484d}
-.st{border:1px solid rgba(0,0,0,.08)}
-img.av{object-fit:cover;background:#dbe7fb;display:block}
-thead th{background:#f3f7fd}
-@media(max-width:860px){.hero{background-size:auto 100%;padding:20px}.hero p{max-width:70%}}
 
-button{position:relative;overflow:hidden;transition:transform .12s,box-shadow .15s,background .15s}
-button:active{transform:scale(.97)}
-.rp{position:absolute;border-radius:50%;background:rgba(37,99,235,.28);transform:scale(0);animation:rp .55s ease-out forwards;pointer-events:none}
-.rb .rp,.pill.on .rp,.b1 .rp{background:rgba(255,255,255,.4)}
-@keyframes rp{to{transform:scale(4);opacity:0}}
-@media(prefers-reduced-motion:reduce){.rp{display:none}}
-.rb{margin-top:16px;border:0;background:#2563eb;color:#fff;border-radius:12px;padding:11px 20px;font-weight:600;font-size:13px;box-shadow:0 6px 14px rgba(37,99,235,.3)}
-.rb:hover{background:#1d4fd8}.rb.sm{margin:0;padding:8px 14px;font-size:12px;white-space:nowrap}
-.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
-.flow button{border:1px solid #e6edf8;background:#fff;border-radius:12px;padding:12px;text-align:left;font-size:12px;font-weight:600;color:var(--tx);display:flex;gap:10px;align-items:center}
-.flow button i{width:24px;height:24px;border-radius:50%;background:var(--pr2);color:var(--pr);display:grid;place-items:center;font-style:normal;font-size:11px;flex:none}
-.flow button:hover,.qa button:hover{border-color:var(--pr);box-shadow:0 6px 16px rgba(37,99,235,.12)}
-.mods{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:16px;align-items:start}
-.mods .wide{grid-column:1/-1}
-.mh{display:flex;gap:12px;align-items:center;margin-bottom:16px}.mh h3{margin:0;font-size:15px}.mh small{color:var(--mu);font-size:11.5px}
-.fg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 14px}.wide .fg{grid-template-columns:repeat(3,1fr)}
-.f{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:600;color:#334155}.f.full{grid-column:1/-1}
-.f input,.f textarea{font:inherit;font-weight:400;border:1px solid #d9e4f5;border-radius:10px;padding:9px 11px;background:#fff;color:var(--tx);width:100%}
-.f textarea{min-height:64px;resize:vertical}.f input:focus,.f textarea:focus{outline:2px solid var(--pr);border-color:transparent}
-.ch{display:flex;gap:8px;flex-wrap:wrap}.ch button{border:1px solid #d9e4f5;background:#fff;border-radius:10px;padding:8px 16px;font-size:12px;color:#334155}
-.ch button:hover{border-color:var(--pr);color:var(--pr)}
-.mf{display:flex;gap:10px;margin-top:16px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.mf p{margin:0 auto 0 0;font-size:10.5px;color:var(--mu);max-width:60%}
-.mf button{border-radius:10px;padding:9px 18px;font-size:12px;font-weight:600;border:1px solid #d9e4f5;background:#fff;color:#334155}
-.mf .b1{background:#2563eb;border-color:#2563eb;color:#fff}
-@media(max-width:1180px){.flow{grid-template-columns:repeat(3,1fr)}.wide .fg{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:860px){.mods{grid-template-columns:1fr}.rb.sm{display:none}}
-@media(max-width:520px){.flow,.fg,.wide .fg{grid-template-columns:1fr}}
-</style>
-<link rel="stylesheet" href="nakkada-extra.css">
-<style>
-.breadcrumb{font-size:11px;color:var(--mu);margin-bottom:10px}.breadcrumb a{color:var(--pr);text-decoration:none}
-.form-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:8px 0 20px}
-.form-hero h1{font-size:30px;margin:3px 0 5px;letter-spacing:-.02em}.form-hero p{margin:0;color:var(--mu)}
-.rc-layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
-.rc-list{padding:14px;position:sticky;top:76px;max-height:calc(100vh - 96px);display:flex;flex-direction:column}
-.rc-tools{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-.rc-tools input,.rc-tools select{width:100%;border:1px solid #d9e4f5;border-radius:10px;padding:9px 11px;font:13px Inter,system-ui,sans-serif;background:#fff;color:var(--tx)}
-.rc-items{overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
-.rc-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;background:#fff;text-align:left;width:100%;display:block}
-.rc-item:hover{border-color:var(--pr)}
-.rc-item.on{border-color:var(--pr);background:var(--pr2);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
-.rc-item b{display:block;font-size:13px}.rc-item small{display:block;color:var(--mu);font-size:11px;margin-top:2px}
-.rc-item .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
-.bedchip{display:inline-flex;align-items:center;gap:5px;border-radius:12px;padding:2px 10px;font-size:10.5px;font-weight:600;background:#f1ebfe;color:#7c3aed;border:1px solid rgba(0,0,0,.08)}
-.rc-empty{padding:34px 20px;text-align:center;color:var(--mu)}
-.rc-empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:6px}
-.rc-empty .rb{display:inline-block;margin-top:14px;text-decoration:none}
-.rp-head{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:6px}
-.rp-head .who{display:flex;gap:14px;align-items:center}
-.rp-head .av{width:60px;height:60px;font-size:20px}
-.rp-head h2{margin:0 0 3px;font-size:22px;letter-spacing:-.01em}
-.rp-head small{color:var(--mu);font-size:12px}
-.rp-head .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.rp-btns{display:flex;gap:8px;flex-wrap:wrap}
-.rp-btns a,.rp-btns button{border:1px solid #d9e4f5;background:#fff;color:#334155;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;text-decoration:none}
-.rp-btns .primary{background:var(--pr);border-color:var(--pr);color:#fff}
-.rp-sec{margin-top:20px}
-.rp-sec h3{margin:0 0 10px;font-size:12px;letter-spacing:.06em;color:var(--pr);display:flex;align-items:center;gap:8px;text-transform:uppercase}
-.rp-sec h3:after{content:"";flex:1;height:1px;background:var(--line)}
-.nk-kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.nk-kv>div{background:#fff;padding:10px 12px;min-width:0}
-.nk-kv>div.w{grid-column:1/-1}
-.nk-kv span{display:block;font-size:10.5px;color:var(--mu);font-weight:600;letter-spacing:.02em;margin-bottom:2px}
-.nk-kv b{display:block;font-size:13px;font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap}
-.nk-kv b.nil{color:#b6c0d0}
-.rp-sub{font-size:11.5px;font-weight:700;margin:14px 0 8px;color:var(--tx)}
-.rp-tl{list-style:none;margin:10px 0 0;padding:0 0 0 18px;border-left:2px solid var(--line)}
-.rp-tl li{position:relative;margin:0 0 9px;font-size:12px}
-.rp-tl li:before{content:"";position:absolute;left:-24px;top:3px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--pr)}
-.rp-tl small{color:var(--mu);margin-left:6px}
-.rp-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
-.rp-card .top2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px;font-size:12.5px}
-.rp-none{color:var(--mu);font-size:12px;padding:12px 14px;border:1px dashed #cfdaeb;border-radius:12px;background:#fafcff}
-.rp-none a{color:var(--pr);font-weight:600;text-decoration:none}
-@media(max-width:1000px){.rc-layout{grid-template-columns:1fr}.rc-list{position:static;max-height:360px}}
-@media print{
- body{background:#fff!important}
- .top,.side,.breadcrumb,.form-hero,.rc-list,.rp-btns,footer,.rp-none a{display:none!important}
- .shell{display:block}main{padding:0!important}.rc-layout{display:block}
- .card{box-shadow:none!important;border:0!important;padding:0!important}
- .rp-sec{break-inside:avoid}.nk-kv>div{break-inside:avoid}
-}
-</style><link rel="stylesheet" href="nakkada-theme.css">
-<script src="nakkada-theme.js"></script>
-</head><body>
-<svg width="0" height="0" style="position:absolute"><defs>
+
+<link rel="stylesheet" href="nakkada-ui.css"><link rel="stylesheet" href="nakkada-profile.css"><script src="nakkada-theme.js"></script>
+<script src="nakkada-auth.js"></script></head><body class="page-records">
+<svg width="0" height="0" class="nk-icon-sprite"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
@@ -244,89 +26,75 @@ button:active{transform:scale(.97)}
 <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></symbol>
 </defs></svg>
 <header class="top">
- <div class="logo"><i>✚</i><div>NAKKADA<small>Mission Hospital · Neuro Psychiatric Centre</small></div></div>
-  <label class="search t"><svg width="15" height="15" class="ico" style="background:none;width:15px;height:15px"><use href="#i-search" stroke="currentColor" fill="none" stroke-width="2"/></svg><input id="q2" placeholder="Search patients, file no…" aria-label="Search"></label>
+ <div class="logo"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="logo-text"><b>Nakkada</b><small>Mission Hospital · Neuro Psychiatric Centre</small></span></div>
+  <label class="search t"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="q2" placeholder="Search patients, file no…" aria-label="Search"></label>
  <div class="sp"></div>
- <button class="ib" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button>
  <button class="rb sm" id="rb0" onclick="window.location.href='op-registration.html'">＋ Register Patient</button>
- <span class="sec pill2">System Secure</span>
- <div class="me"><div class="av">DT</div><span>Dr. Thomas Mathew<small>Consultant Psychiatrist</small></span></div>
+ <button class="rb sm" type="button" id="legacyImport" data-role-admin hidden>Import Browser Records</button>
+
+ <button class="ib nk-logout" type="button" data-nk-logout aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></button>
+ <a class="me nk-header-profile" href="profile.html" aria-label="Open user profile"><span class="av" data-profile-avatar aria-hidden="true"></span><span class="nk-header-user"><span data-profile-name></span><small data-profile-subtitle></small></span></a>
 </header>
 <div class="shell">
-<aside class="side" aria-label="Sections">
- <a href="index.html"><svg><use href="#i-home"/></svg>Dashboard</a>
- <h6>Patient flow</h6>
- <a href="op-registration.html"><svg><use href="#i-plus"/></svg>OP Registration</a>
- <a href="initial-assessment.html"><svg><use href="#i-clip"/></svg>Initial Assessment</a>
- <a href="mental-status-exam.html"><svg><use href="#i-brain"/></svg>Mental Status Exam</a>
- <a href="bed-allocation.html"><svg><use href="#i-bed"/></svg>Bed Allocation</a>
- <a href="diagnosis-treatment.html"><svg><use href="#i-pill"/></svg>Diagnosis &amp; Treatment</a>
- <h6>Registry</h6>
- <a href="medical-files.html"><svg><use href="#i-folder"/></svg>Medical Files</a>
- <a class="on" href="records.html"><svg><use href="#i-file"/></svg>Records</a>
- <div class="prot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.8"><use href="#i-shield"/></svg><b>Your data is protected</b>Patient files are for hospital use only. Not to be handled by the patient.<br><button>Learn more</button></div>
-</aside>
+<aside class="side" aria-label="Main navigation"><h6>Overview</h6><a data-permission="dashboard.view" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a><h6>Patient care</h6><a data-permission="op_registration.view" href="op-registration.html"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>OP registration</a><a data-permission="initial_assessment.view" href="initial-assessment.html"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg>Initial assessment</a><a data-permission="mse.view" href="mental-status-exam.html"><svg class="i" aria-hidden="true"><use href="#i-brain"/></svg>MSE examination</a><h6>Inpatient care</h6><a data-permission="inpatient_care.view" href="bed-allocation.html#inpatient-admissions"><svg class="i" aria-hidden="true"><use href="#i-bed"/></svg>Bed allocation</a><h6>Reports</h6><a data-permission="reports.view" href="records.html" class="on" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Reports</a><h6 data-role-admin hidden>Administration</h6><a data-role-admin hidden href="user-management.html"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>User management</a><a data-role-admin hidden href="role-permissions.html"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Role &amp; permissions</a><div class="prot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><b>Patient information</b>Clinical records are available to authorized hospital staff.</div><a class="nk-sidebar-profile" href="profile.html" aria-label="Open user profile"><span class="av s" data-profile-avatar aria-hidden="true"></span><span class="nk-profile-copy"><strong data-profile-name></strong><small data-profile-subtitle></small></span><svg class="nk-profile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></aside>
 <main>
 
- <div class="breadcrumb"><a href="index.html">Dashboard</a> / Records</div>
- <div class="form-hero"><div><p class="g">Registry · Patient records</p><h1>Patient Records</h1><p>Full patient report: registration, file cover, OP ticket, initial assessment and bed history.</p></div><span class="sec pill2">System Secure</span></div>
+ <div class="breadcrumb"><a href="index.html">Dashboard</a> / Reports</div>
+ <div class="form-hero"><div><p class="g">Reports · Patient documentation</p><h1>Reports</h1><p>Search registered patients and open their complete patient centric report.</p></div></div>
  <div class="rc-layout">
   <section class="card rc-list" aria-label="Patient list">
    <div class="rc-tools">
     <input id="rcSearch" type="search" placeholder="Search name, patient ID, file no., phone" aria-label="Search records">
     <select id="rcFilter" aria-label="Filter"><option value="all">All patients</option><option value="in">Currently admitted</option><option value="op">Out-patient only</option></select>
    </div>
-   <div class="rc-items" id="rcItems"></div>
+   <div class="rc-report-table-wrap"><table class="rc-report-table"><thead><tr><th>Patient ID / File No.</th><th>Patient Name</th><th>Age</th><th>Sex</th><th>Registration Date</th><th>Initial Assessment</th><th>MSE</th><th>Documents</th><th>Actions</th></tr></thead><tbody id="rcRows"></tbody></table></div>
+   <div class="rc-pagination"><button type="button" class="nke-btn" id="rcPrevious">Previous</button><span id="rcPageStatus" aria-live="polite"></span><button type="button" class="nke-btn" id="rcNext">Next</button></div>
   </section>
   <section class="card" id="rcReport" aria-live="polite"></section>
  </div>
 
- <footer><div class="logo" style="font-size:14px"><i style="width:24px;height:24px;font-size:16px">✚</i>NAKKADA</div><span>Ramanchira, Thiruvalla – 689 101 · Ph. 0469 2600360 · © 2026</span></footer>
+ <footer><div class="logo"><i>✚</i>NAKKADA</div><span>Ramanchira, Thiruvalla – 689 101 · Ph. 0469 2600360 · © 2026</span></footer>
 </main></div>
-<script src="nakkada-data.js"></script>
-<script>
+<script src="nakkada-data.js"></script><script src="nakkada-migration.js"></script><script>NK.ready.then(()=>{
 (function(){
- const {K,read,esc,fmtDT,fmtD,TICKET_CLASS}=NK;
+ const {K,esc,fmtDT,fmtD,TICKET_CLASS}=NK;
  const nk=(s)=>(s||'').trim().toLowerCase().replace(/\s+/g,' ');
  const FC=['fileNumber','fileDate','coverPatientName','coverAge','coverSex','guardianName','guardianRelation','dob','homeAddress','religion','bloodGroup','coverPhone','coverDepartment'];
- let patients=[],sel=null,q='',flt='all';
+ const PAGE_SIZE=40,summaryById=new Map(),reportCache=new Map(),photoCache=new Map();
+ let patients=[],sel=null,q='',flt='all',page=1,total=0,currentReport=null,reportRequest=0,listRequest=0,searchTimer=0;
 
  function gather(p){
-  const tickets=read(K.tickets).filter(t=>t.patientId===p.patientId);
-  const fo=NK.fileOf(p),file=fo.file,cover=fo.cover;
-  const assess=read(K.assess).filter(a=>nk(a.patientName)===nk(p.patientName));
-  const adms=read(K.adm).filter(a=>a.patientId===p.patientId).sort((a,b)=>(a.admittedAt<b.admittedAt?-1:1));
-  return {tickets,file,cover,assess,adms,active:adms.find(a=>!a.dischargedAt)};
+  const data=currentReport||{},tickets=data.tickets||[],covers=data.covers||[],cover=covers[0]||null,file={};
+  FC.forEach(key=>{file[key]=cover&&cover[key]!=null?cover[key]:(p[key]||'');});
+  const assess=data.assessments||[];
+  let mse=(data.mse||[]).slice().sort((a,b)=>(b.updatedAt||b.savedAt||'').localeCompare(a.updatedAt||a.savedAt||''))[0]||null;
+  if(!mse){const fields=['appearance','motorActivity','speechActivity','mood','alertness','thoughts','perceptions','orientation','memory','mathematicalAbility','abstractThinking','attitude','physicalExamination','investigations','doctor'];const legacy=assess.find(a=>fields.some(k=>String(a[k]||'').trim()));if(legacy)mse=Object.assign({patientId:p.patientId,patientName:p.patientName,savedAt:legacy.savedAt},Object.fromEntries(fields.filter(k=>legacy[k]!=null).map(k=>[k,legacy[k]])));}
+  const adms=data.admissions||[];
+  return {tickets,file,cover,assess,mse,adms,active:adms.find(a=>!a.dischargedAt)};
  }
  const initials=(n)=>(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('');
  const kv=(label,val,wide)=>`<div${wide?' class="w"':''}><span>${esc(label)}</span><b${val?'':' class="nil"'}>${val?esc(val):'—'}</b></div>`;
  const chip=(t)=>`<span class="tkc ${TICKET_CLASS[t.status]||''}">${esc(t.status)}</span>`;
 
  function renderList(){
-  const box=document.getElementById('rcItems');
-  const list=patients.filter(p=>{
-   const g=gather(p);const hay=[p.patientName,p.patientId,p.fileNumber,g.file.fileNumber,p.mobile,p.coverPhone].join(' ').toLowerCase();
-   if(q&&!hay.includes(q))return false;
-   if(flt==='in'&&!g.active)return false;
-   if(flt==='op'&&g.active)return false;
-   return true;
-  });
-  if(!patients.length){box.innerHTML='<div class="rc-empty"><b>No patient records yet</b>Register a patient in OP Registration and the full record will appear here.<br><a class="rb" href="op-registration.html">＋ Register Patient</a></div>';return;}
-  if(!list.length){box.innerHTML='<div class="rc-empty">No records match your search.</div>';return;}
-  box.innerHTML=list.map(p=>{
-   const g=gather(p),t=g.tickets[g.tickets.length-1];
-   return `<button type="button" class="rc-item${p.patientId===sel?' on':''}" data-id="${esc(p.patientId)}"><b>${esc(p.patientName||'Unnamed patient')}</b><small>${esc(p.patientId)} · ${esc(g.file.fileNumber?'File '+g.file.fileNumber:'No file no.')} · ${esc(p.age||'—')} / ${esc((p.sex||'—').charAt(0))}</small><span class="chips">${t?chip(t):''}${g.active?`<span class="bedchip">Bed ${esc(g.active.bedId)}</span>`:''}</span></button>`;
-  }).join('');
+  const box=document.getElementById('rcRows');
+  if(!patients.length){box.innerHTML=`<tr><td colspan="9" class="rc-empty">${total?'No records match your search.':'No records available yet. Register a patient to begin.'}</td></tr>`;renderPagination();return;}
+  const canDelete=window.NKAuth&&NKAuth.hasPermission('reports.delete');
+  box.innerHTML=patients.map(p=>{const s=summaryById.get(p.patientId)||{},fileNo=s.fileNumber||p.fileNumber||'—';return `<tr><td>${esc(fileNo)}<small>${esc(p.patientId)}</small></td><td>${esc(p.patientName||'—')}</td><td>${esc(p.age||'—')}</td><td>${esc(p.sex||'—')}</td><td>${esc(fmtD(p.registrationDate||p.savedAt))}</td><td>${s.hasAssessment?'Recorded':'Not recorded'}</td><td>${s.hasMSE?'Recorded':'Not recorded'}</td><td>${Number(s.documentsCount)||0}</td><td><button type="button" class="nke-btn" data-view="${esc(p.patientId)}">View Report</button> <button type="button" class="nke-btn" data-delete="${esc(p.patientId)}" data-permission-required="reports.delete" ${canDelete?'':'hidden'}>Delete</button></td></tr>`;}).join('');
+  renderPagination();
  }
+
+ function renderPagination(){const pages=Math.max(1,Math.ceil(total/PAGE_SIZE)),status=document.getElementById('rcPageStatus');status.textContent=total?`Page ${page} of ${pages} · ${total} patients`:'No patients';document.getElementById('rcPrevious').disabled=page<=1;document.getElementById('rcNext').disabled=page>=pages;}
 
  function renderReport(){
   const box=document.getElementById('rcReport');
-  const p=patients.find(x=>x.patientId===sel);
-  if(!p){box.innerHTML='<div class="rc-empty"><b>Select a patient</b>Choose a patient on the left to see the complete report.</div>';return;}
+  const p=currentReport&&currentReport.patient;
+  if(!sel){box.innerHTML='<div class="rc-empty"><b>Select a patient</b>Choose a patient on the left to see the complete report.</div>';return;}
+  if(!p){box.innerHTML='<div class="rc-empty">Loading patient report…</div>';return;}
   const g=gather(p),f=g.file;
   const lastT=g.tickets[g.tickets.length-1];
-  const lastEd=NK.latestEdit([p,g.cover].concat(g.assess));
-  let h=`<div class="rp-head"><div class="who"><div class="av">${esc(initials(p.patientName))}</div><div><h2>${esc(p.patientName)}</h2><small>Patient ID ${esc(p.patientId)}${f.fileNumber?' · File No. '+esc(f.fileNumber):''} · Registered ${esc(fmtDT(p.savedAt))}</small>${lastEd?`<span class="nke-when">✎ ${esc(NK.editedLine(lastEd))}</span>`:''}<div class="chips">${lastT?chip(lastT):''}${g.active?`<span class="bedchip">In-patient · Bed ${esc(g.active.bedId)}</span>`:'<span class="tkc tk-c">Out-patient</span>'}</div></div></div><div class="rp-btns"><a href="bed-allocation.html">Bed Allocation</a><button type="button" class="primary" onclick="window.print()">Print report</button></div></div>`;
+  const lastEd=NK.latestEdit([p,g.cover,g.mse].concat(g.assess));
+  let h=`<div class="rp-head"><div class="who"><div class="av">${esc(initials(p.patientName))}</div><div><small class="rp-kicker">NAKKADA MISSION HOSPITAL · PATIENT REPORT</small><h2>${esc(p.patientName)}</h2><small>Patient ID ${esc(p.patientId)}${f.fileNumber?' · File No. '+esc(f.fileNumber):''} · Registered ${esc(fmtDT(p.savedAt))}</small>${lastEd?`<span class="nke-when">✎ ${esc(NK.editedLine(lastEd))}</span>`:''}<div class="chips">${lastT?chip(lastT):''}${g.active?`<span class="bedchip">In-patient · Bed ${esc(g.active.bedId)}</span>`:'<span class="tkc tk-c">Out-patient</span>'}</div></div></div><div class="rp-photo" id="patient-photo">No photograph</div><div class="rp-btns"><button type="button" class="primary" data-photo-upload data-permission-required="documents.upload" ${window.NKAuth.hasPermission('documents.upload')?'':'hidden'}>Upload / Replace Photo</button><input id="patient-photo-file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden><small id="patient-photo-status" role="status"></small><a href="bed-allocation.html">Bed allocation</a><button type="button" class="primary" onclick="window.print()">Print report</button></div></div>`;
 
   h+=`<div class="rp-sec"><h3>Patient details${NK.editBtn('patient')}</h3>${NK.editedHTML(p)}<div class="nk-kv">${kv('Patient official name',p.patientName)}${kv('Patient ID',p.patientId)}${kv('Mobile / telephone',p.mobile)}${kv('Sex',p.sex)}${kv('Age',p.age)}${kv('PIN',p.pin)}${kv('Department / doctor',p.departmentDoctor)}${kv('Booked earlier',p.bookedEarlier)}${kv('Booking number',p.bookingNumber)}${kv('Diabetic',p.diabetic)}${kv('Allergic to any medicine',p.medicineAllergy)}${kv('Registration date',p.registrationDate?fmtD(p.registrationDate):'')}${kv('Address',p.address,1)}</div></div>`;
 
@@ -337,25 +105,38 @@ button:active{transform:scale(.97)}
   h+=`<div class="rp-sec"><h3>OP ticket</h3>`;
   if(!g.tickets.length)h+='<div class="rp-none">No OP ticket was issued for this record.</div>';
   g.tickets.slice().reverse().forEach(t=>{
-   h+=`<div class="rp-card"><div class="top2"><span><span class="tk-token">${esc(t.token)}</span> &nbsp;<b>${esc(t.id)}</b> · ${esc(t.dept||'—')}</span>${chip(t)}</div><div style="margin:8px 0"><button type="button" class="rc-print-tk" data-tid="${esc(t.id)}" style="border:1px solid #d9e4f5;background:#fff;color:#334155;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">🖨 Print OP ticket</button></div><ul class="rp-tl">${(t.log||[]).map(l=>`<li>${esc(l.status)}<small>${esc(fmtDT(l.at))}</small></li>`).join('')}</ul></div>`;
+   h+=`<div class="rp-card"><div class="top2"><span><span class="tk-token">${esc(t.token)}</span> &nbsp;<b>${esc(t.id)}</b> · ${esc(t.dept||'—')}</span>${chip(t)}</div><div><button type="button" class="rc-print-tk" data-tid="${esc(t.id)}"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg> Print OP ticket</button></div><ul class="rp-tl">${(t.log||[]).map(l=>`<li>${esc(l.status)}<small>${esc(fmtDT(l.at))}</small></li>`).join('')}</ul></div>`;
   });
   h+='</div>';
 
-  const AL={patientName:'Patient name',age:'Age',sex:'Sex',assessmentDate:'Assessment date',education:'Education',occupation:'Occupation',religion:'Religion',maritalStatus:'Marital status',socialClass:'Social class',informant:'Informant',relation:'Relation',contact:'Contact',chiefComplaints:'Chief complaints',presentIllness:'History of present illness',premorbid:'Premorbid personality',familyHistory:'Family history',childhoodHistory:'Childhood history',educationOccupationHistory:'Educational & occupation history',psychiatricHistory:'Psychiatric history',medicalHistory:'Medical history',physicalCondition:'Physical condition as on admission',appearance:'Appearance',motorActivity:'Motor activity',speechActivity:'Speech activity',mood:'Mood',alertness:'Alertness',thoughts:'Thoughts',perceptions:'Perceptions',orientation:'Orientation',memory:'Memory',mathematicalAbility:'Simple mathematical operation',abstractThinking:'Abstract thinking',attitude:'Attitude',physicalExamination:'Physical examination',investigations:'Investigations',diagnosis:'Diagnosis',treatment:'Treatment',doctor:'Doctor'};
+  h+='<div class="rp-sec"><h3>Medical documents</h3>';
+  for(const group of [{key:'labReports',label:'Lab Reports'},{key:'prescriptions',label:'Medicine Prescriptions'}]){
+   const docs=g.assess.flatMap(a=>(a.documents&&Array.isArray(a.documents[group.key])?a.documents[group.key]:[]));
+   h+='<div class="rp-sub">'+group.label+'</div>';
+   if(!docs.length){h+='<div class="rp-none">No '+group.label.toLowerCase()+' attached.</div>';continue;}
+   h+=docs.map(meta=>`<div class="rp-doc"><span>${esc(meta.name||'Document unavailable')}<small>${esc(meta.createdAt?fmtDT(meta.createdAt):'')}</small></span><div class="rp-doc-actions"><button type="button" data-file="${esc(meta.id||'')}" data-name="${esc(meta.name||'document')}">Open / Preview</button><button type="button" data-download="${esc(meta.id||'')}" data-name="${esc(meta.name||'document')}">Download</button></div></div>`).join('');
+  }
+  h+='</div>';
+
+  const AL={patientName:'Patient name',age:'Age',sex:'Sex',assessmentDate:'Assessment date',education:'Education',occupation:'Occupation',religion:'Religion',maritalStatus:'Marital status',socialClass:'Social class',informant:'Informant',relation:'Relation',contact:'Contact',chiefComplaints:'Chief complaints',presentIllness:'History of present illness',premorbid:'Premorbid personality',familyHistory:'Family history',childhoodHistory:'Childhood history',educationOccupationHistory:'Educational & occupation history',psychiatricHistory:'Psychiatric history',medicalHistory:'Medical history',physicalCondition:'Physical condition as on admission',appearance:'Appearance',motorActivity:'Motor activity',speechActivity:'Speech activity',mood:'Mood',alertness:'Alertness',thoughts:'Thoughts',perceptions:'Perceptions',orientation:'Orientation',memory:'Memory',mathematicalAbility:'Simple mathematical operation',abstractThinking:'Abstract thinking',attitude:'Attitude',physicalExamination:'Physical examination',investigations:'Investigations',doctor:'Doctor'};
   const G1=['patientName','age','sex','assessmentDate','education','occupation','religion','maritalStatus','socialClass','informant','relation','contact'];
   const G2=['chiefComplaints','presentIllness','premorbid','familyHistory','childhoodHistory','educationOccupationHistory','psychiatricHistory','medicalHistory','physicalCondition'];
-  const G3=['appearance','motorActivity','speechActivity','mood','alertness','thoughts','perceptions','orientation','memory','mathematicalAbility','abstractThinking','attitude'];
-  const G4=['physicalExamination','investigations','diagnosis','treatment','doctor'];
+  const MSE_KEYS=new Set(['appearance','motorActivity','speechActivity','mood','alertness','thoughts','perceptions','orientation','memory','mathematicalAbility','abstractThinking','attitude','physicalExamination','investigations','doctor']);
   h+=`<div class="rp-sec"><h3>Initial assessment</h3>`;
-  if(!g.assess.length)h+='<div class="rp-none">No initial assessment recorded for this patient yet. <a href="initial-assessment.html">Open Initial Assessment</a> (the patient name must match the registration).</div>';
+   if(!g.assess.length)h+='<div class="rp-none">No initial assessment recorded for this patient yet. <a href="initial-assessment.html?patient='+encodeURIComponent(p.patientId)+'">Open Initial Assessment</a>.</div>';
   g.assess.slice().reverse().forEach((a,i)=>{
    const blk=(keys,wide)=>`<div class="nk-kv">${keys.map(k=>kv(AL[k],k==='assessmentDate'&&a[k]?fmtD(a[k]):a[k],wide)).join('')}</div>`;
-   h+=`<div class="rp-card"><div class="top2"><b>Assessment ${g.assess.length-i}</b><span style="color:var(--mu)">Saved ${esc(fmtDT(a.savedAt))} ${NK.editBtn('assess',' data-idx="'+(g.assess.length-1-i)+'"')}</span></div>${NK.editedHTML(a)}${blk(G1)}<div class="rp-sub">Presenting problem &amp; history</div>${blk(G2,1)}<div class="rp-sub">Mental status examination</div>${blk(G3)}<div class="rp-sub">Examination, diagnosis &amp; treatment</div>${blk(G4)}</div>`;
+   h+=`<div class="rp-card"><div class="top2"><b>Assessment ${g.assess.length-i}</b><span style="color:var(--mu)">Saved ${esc(fmtDT(a.savedAt))} ${NK.editBtn('assess',' data-idx="'+(g.assess.length-1-i)+'"')}</span></div>${NK.editedHTML(a)}${blk(G1)}<div class="rp-sub">Presenting problem &amp; history</div>${blk(G2,1)}</div>`;
   });
+  h+='</div>';
+
+  h+='<div class="rp-sec"><h3>Mental status examination '+NK.editBtn('mse')+'</h3>';
+  if(!g.mse)h+='<div class="rp-none">No MSE recorded for this patient yet. <a href="mental-status-exam.html?patient='+encodeURIComponent(p.patientId)+'">Open MSE Examination</a>.</div>';
+  else {const mseFields=NK.FIELDS.assess.filter(field=>MSE_KEYS.has(field.k)),mseValues=mseFields.map(field=>kv(field.l,g.mse[field.k],field.full)).join('');h+=NK.editedHTML(g.mse)+'<div class="nk-kv">'+mseValues+'</div>';}
   h+='</div>';
 
   h+=`<div class="rp-sec"><h3>Admission &amp; bed history</h3>`;
-  if(!g.adms.length)h+='<div class="rp-none">Never admitted. A bed can be assigned from <a href="bed-allocation.html">Bed Allocation</a>.</div>';
+  if(!g.adms.length)h+='<div class="rp-none">Never admitted. A bed can be assigned from <a href="bed-allocation.html">Bed allocation</a>.</div>';
   g.adms.slice().reverse().forEach(a=>{
    const done=!!a.dischargedAt;
    h+=`<div class="rp-card"><div class="top2"><span><b>Bed ${esc(a.bedId)}</b> · ${esc(a.type)} admission</span><span class="${done?'tkc tk-d':'tkc tk-a'}">${done?'Discharged':'Admitted'}</span></div><div class="nk-kv">${kv('Admitted',fmtDT(a.admittedAt))}${kv('Attending doctor',a.doctor)}${kv('Guardian contact',a.guardianContact)}${kv('Reason / diagnosis',a.reason,1)}${done?kv('Discharged',fmtDT(a.dischargedAt))+kv('Discharge type',a.dischargeType)+kv('Follow-up',a.followUp?fmtD(a.followUp):'')+kv('Discharge summary',a.dischargeSummary,1):''}</div>${(a.transfers||[]).length?`<ul class="rp-tl">${a.transfers.map(t=>`<li>Transferred ${esc(t.from)} → ${esc(t.to)}${t.reason?' ('+esc(t.reason)+')':''}<small>${esc(fmtDT(t.at))}</small></li>`).join('')}</ul>`:''}</div>`;
@@ -364,14 +145,25 @@ button:active{transform:scale(.97)}
   box.innerHTML=h;
  }
 
- function load(){
-  patients=read(K.patients).slice().sort((a,b)=>((b.savedAt||'')<(a.savedAt||'')?-1:1));
-  if(sel&&!patients.some(p=>p.patientId===sel))sel=null;
-  renderList();renderReport();
+ async function reportAPI(path,options){const response=await NKAuth.request(path,options);if(!response.ok){let message='Hospital data request failed ('+response.status+').';try{const body=await response.json();if(body&&body.error)message=body.error;}catch(error){}throw new Error(message);}return response.json();}
+ async function loadList(){
+  const request=++listRequest,params=new URLSearchParams({page:String(page),limit:String(PAGE_SIZE)});
+  if(q)params.set('q',q);if(flt!=='all')params.set('filter',flt);
+  document.getElementById('rcRows').innerHTML='<tr><td colspan="9" class="rc-empty">Loading patients…</td></tr>';
+  try{const body=await reportAPI('/api/reports/patients?'+params.toString());if(request!==listRequest)return;
+   patients=(body.items||[]).map(item=>item.patient).filter(Boolean);summaryById.clear();(body.items||[]).forEach(item=>{if(item.patient&&item.summary)summaryById.set(item.patient.patientId,item.summary);});
+   total=Number(body.total)||0;page=Number(body.page)||page;renderList();
+  }catch(error){if(request!==listRequest)return;patients=[];total=0;renderList();document.getElementById('rcRows').innerHTML='<tr><td colspan="9" class="rc-empty">Could not load patients: '+esc(error.message||'server unavailable')+'</td></tr>';}
  }
- function pick(id){sel=id;try{history.replaceState(null,'','?id='+encodeURIComponent(id))}catch(e){}renderList();renderReport();if(window.innerWidth<=1000)document.getElementById('rcReport').scrollIntoView({behavior:'smooth'});}
- function doEdit(kind,idx,opener){
-  const p=patients.find(x=>x.patientId===sel);if(!p)return;
+ async function load(){await loadList();if(sel)await pick(sel,false);else if(patients.length)await pick(patients[0].patientId,false);else{currentReport=null;renderReport();}}
+ const photoURLs=new Map();
+ async function loadPhoto(){const p=currentReport&&currentReport.patient,slot=document.getElementById('patient-photo');if(!p||!slot)return;const requested=p.patientId,cacheKey=p.photoAttachment&&p.photoAttachment.id||requested;if(photoURLs.has(cacheKey)){slot.innerHTML='<img alt="Patient photograph" src="'+photoURLs.get(cacheKey)+'">';return;}slot.textContent='Loading photograph…';try{let file=null;if(p.photoAttachment&&p.photoAttachment.id){file=await NK.getFile(p.photoAttachment.id);}else{const files=await NK.listFiles(requested,'patient'),image=files.filter(item=>String(item.contentType||'').startsWith('image/')).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))[0];if(image)file=await NK.getFile(image.id);}if(sel!==requested)return;if(!file||!file.blob){slot.textContent='No photograph';return;}const url=URL.createObjectURL(file.blob);photoURLs.set(cacheKey,url);if(photoURLs.size>5){const oldest=photoURLs.keys().next().value;URL.revokeObjectURL(photoURLs.get(oldest));photoURLs.delete(oldest);}slot.innerHTML='<img alt="Patient photograph" src="'+url+'">';}catch(error){if(sel===requested)slot.textContent='Photograph unavailable';}}
+ async function openFile(id,name,download){if(!id)return;const tab=download?null:window.open('about:blank','_blank');try{const file=await NK.getFile(id);if(!file||!file.blob)throw new Error('File unavailable');const url=URL.createObjectURL(file.blob);if(download||!tab){const a=document.createElement('a');a.href=url;a.download=name||file.name||'document';a.click();}else tab.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){if(tab)tab.close();alert('This attachment is unavailable in this browser.');}}
+ async function pick(id,scroll=true){sel=id;currentReport=null;try{history.replaceState(null,'','?id='+encodeURIComponent(id))}catch(e){}renderList();renderReport();const request=++reportRequest;if(reportCache.has(id)){currentReport=reportCache.get(id);renderReport();loadPhoto();}else{try{const data=await reportAPI('/api/reports/patients/'+encodeURIComponent(id));if(request!==reportRequest)return;currentReport=data;reportCache.set(id,data);if(reportCache.size>3)reportCache.delete(reportCache.keys().next().value);renderReport();loadPhoto();}catch(error){if(request===reportRequest)document.getElementById('rcReport').innerHTML='<div class="rc-empty">Could not load this patient report: '+esc(error.message||'server unavailable')+'</div>';}}if(scroll&&window.innerWidth<=1000)document.getElementById('rcReport').scrollIntoView({behavior:'smooth'});}
+ async function doEdit(kind,idx,opener){
+  await NK.loadAll();
+  const p=currentReport&&currentReport.patient;if(!p)return;
+  if(kind==='patient'||kind==='mse')await NK.loadDoctors().catch(()=>[]);
   const g=gather(p),now=()=>new Date().toISOString();
   if(kind==='patient'){
    NK.openEdit({title:'Edit patient details',sub:p.patientName+' · '+p.patientId,fields:NK.FIELDS.patient,values:p,opener,
@@ -382,23 +174,28 @@ button:active{transform:scale(.97)}
      NK.applyEdit(K.covers,all=>{const m=NK.coversFor(p,all);return m[m.length-1]||null;},vals,meta,create);},onDone:load});
   }else if(kind==='assess'){
    const a=g.assess[idx];if(!a)return;
-   NK.openEdit({title:'Edit initial assessment',sub:p.patientName+' · saved '+fmtDT(a.savedAt),fields:NK.FIELDS.assess,values:a,lockKeys:['patientName'],opener,
-    onSave:(vals,meta)=>{NK.applyEdit(K.assess,all=>all.find(x=>NK.sameAssessment(x,a)),vals,meta);},onDone:load});
+   const mseKeys=new Set(['appearance','motorActivity','speechActivity','mood','alertness','thoughts','perceptions','orientation','memory','mathematicalAbility','abstractThinking','attitude','physicalExamination','investigations','doctor']);
+   NK.openEdit({title:'Edit initial assessment',sub:p.patientName+' · saved '+fmtDT(a.savedAt),fields:NK.FIELDS.assess.filter(f=>!mseKeys.has(f.k)),values:a,lockKeys:['patientName'],opener,
+    onSave:(vals,meta)=>{NK.applyEdit(K.assess,all=>all.find(x=>x.assessmentId===a.assessmentId),vals,meta);},onDone:load});
+  }else if(kind==='mse'){
+   const fields=NK.FIELDS.assess.filter(f=>['appearance','motorActivity','speechActivity','mood','alertness','thoughts','perceptions','orientation','memory','mathematicalAbility','abstractThinking','attitude','physicalExamination','investigations','doctor'].includes(f.k)),current=g.mse||{},create=Object.assign({mseId:'MSE-'+Date.now().toString(36),patientId:p.patientId,patientName:p.patientName,fileNumber:p.fileNumber||'',savedAt:now()},current);
+   NK.openEdit({title:'Edit MSE examination',sub:p.patientName+' · '+p.patientId,fields:fields,values:current,opener,
+    onSave:(vals,meta)=>{NK.applyEdit(K.mse,all=>all.find(x=>x.patientId===p.patientId),vals,meta,create);},onDone:load});
   }
  }
- document.getElementById('rcReport').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)doEdit(b.dataset.edit,+b.dataset.idx,b);});
- document.getElementById('rcItems').addEventListener('click',e=>{const b=e.target.closest('.rc-item');if(b)pick(b.dataset.id);});
- const search=(v)=>{q=v.trim().toLowerCase();renderList();};
- document.getElementById('rcSearch').addEventListener('input',e=>{document.getElementById('q2').value=e.target.value;search(e.target.value);});
- document.getElementById('q2').addEventListener('input',e=>{document.getElementById('rcSearch').value=e.target.value;search(e.target.value);});
- document.getElementById('rcFilter').addEventListener('change',e=>{flt=e.target.value;renderList();});
- window.addEventListener('storage',load);
- const want=new URLSearchParams(location.search).get('id');
- patients=read(K.patients).slice().sort((a,b)=>((b.savedAt||'')<(a.savedAt||'')?-1:1));
- sel=(want&&patients.some(p=>p.patientId===want))?want:(patients[0]&&patients[0].patientId)||null;
- load();
+ document.getElementById('rcReport').addEventListener('click',e=>{const photo=e.target.closest('[data-photo-upload]'),b=e.target.closest('[data-edit]'),file=e.target.closest('[data-file]'),download=e.target.closest('[data-download]'),ticket=e.target.closest('.rc-print-tk');if(photo){document.getElementById('patient-photo-file').click();return;}if(b)doEdit(b.dataset.edit,+b.dataset.idx,b).catch(error=>alert('Could not open this record for editing: '+(error&&error.message||'server error')));else if(file)openFile(file.dataset.file,file.dataset.name,false);else if(download)openFile(download.dataset.download,download.dataset.name,true);else if(ticket){const t=(currentReport&&currentReport.tickets||[]).find(x=>x.id===ticket.dataset.tid);if(t)NK.printTicket(t);}});
+ document.getElementById('rcReport').addEventListener('change',async e=>{const input=e.target.closest('#patient-photo-file');if(!input||!input.files||!input.files[0])return;const photo=input.files[0],status=document.getElementById('patient-photo-status'),patient=currentReport&&currentReport.patient;if(!patient)return;if(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>5*1024*1024){status.textContent='Choose a JPG, PNG or WEBP image up to 5 MB.';input.value='';return;}status.textContent='Uploading photograph…';try{const saved=await NK.saveFile(photo,'patient',sel),updated=Object.assign({},patient,{photoAttachment:saved});await reportAPI('/api/data/patients/'+encodeURIComponent(sel),{method:'PATCH',body:JSON.stringify(updated)});currentReport.patient=updated;reportCache.set(sel,currentReport);status.textContent='Photograph saved to this patient record.';await loadPhoto();}catch(error){status.textContent='Photograph could not be saved: '+(error&&error.message||'server error');}finally{input.value='';}});
+ document.getElementById('rcRows').addEventListener('click',async e=>{const view=e.target.closest('[data-view]'),del=e.target.closest('[data-delete]');if(view){pick(view.dataset.view);return;}if(del){if(!window.NKAuth.hasPermission('reports.delete'))return;const p=patients.find(x=>x.patientId===del.dataset.delete);if(!p||!confirm(`Delete ${p.patientName||'this patient'} and all linked assessments, MSE records, documents, OP tickets, admissions and bed history? This cannot be undone.`))return;del.disabled=true;try{await NK.loadAll();await NK.deletePatient(p.patientId);reportCache.delete(p.patientId);sel=null;currentReport=null;await load();}catch(err){del.disabled=false;alert('Could not remove the complete patient record and attachments. No patient records were deleted.');}}});
+ const scheduleSearch=(value)=>{q=value.trim();page=1;clearTimeout(searchTimer);searchTimer=setTimeout(loadList,250);};
+ document.getElementById('rcSearch').addEventListener('input',e=>{document.getElementById('q2').value=e.target.value;scheduleSearch(e.target.value);});
+ document.getElementById('q2').addEventListener('input',e=>{document.getElementById('rcSearch').value=e.target.value;scheduleSearch(e.target.value);});
+ document.getElementById('rcFilter').addEventListener('change',e=>{flt=e.target.value;page=1;loadList();});
+ document.getElementById('rcPrevious').addEventListener('click',()=>{if(page>1){page--;loadList();}});
+ document.getElementById('rcNext').addEventListener('click',()=>{if(page<Math.ceil(total/PAGE_SIZE)){page++;loadList();}});
+ window.addEventListener('storage',()=>{reportCache.clear();load();});
+ window.addEventListener('pagehide',()=>{for(const url of photoURLs.values())URL.revokeObjectURL(url);});
+ const want=new URLSearchParams(location.search).get('id');if(want)sel=want;
  const ed=new URLSearchParams(location.search).get('edit');
- if(ed&&sel){try{history.replaceState(null,'','?id='+encodeURIComponent(sel))}catch(x){}setTimeout(()=>doEdit(ed,0,null),0);}
+ load().then(()=>{if(ed&&sel){try{history.replaceState(null,'','?id='+encodeURIComponent(sel))}catch(x){}setTimeout(()=>doEdit(ed,0,null),0);}}).catch(error=>{const node=document.createElement('div');node.setAttribute('role','alert');node.className='nk-data-error';node.textContent='Could not load hospital data: '+(error&&error.message||'server error');document.body.prepend(node);});
 })();
-document.addEventListener('click',e=>{const b=e.target.closest('.rc-print-tk');if(!b)return;const t=NK.read(NK.K.tickets).find(x=>x.id===b.dataset.tid);if(t)NK.printTicket(t);});
-</script></body></html>
+}).catch(function(error){var n=document.createElement("div");n.setAttribute("role","alert");n.textContent="Could not load hospital data: "+(error&&error.message||"server error");n.className="nk-data-error";document.body.prepend(n);});</script></body></html>
