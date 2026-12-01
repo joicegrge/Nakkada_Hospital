@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  var API_BASE_URL = global.NAKKADA_API_BASE_URL || 'http://localhost:8080';
+  var API_BASE_URL = global.NAKKADA_API_BASE_URL || 'https://nakkada-hospital-demo.onrender.com';
   var TOKEN_KEY = 'nakkada_access_token';
   var LOGIN_PAGE = 'login.html';
   var DASHBOARD_PAGE = 'index.html';
